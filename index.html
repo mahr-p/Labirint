@@ -4,18 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ЛАБИРИНТ // ПРОЕКТ ПАМЯТЬ</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='20' fill='%23111111'/%3E%3Crect x='6' y='6' width='20' height='14' fill='%231B4FD8'/%3E%3Crect x='8' y='9' width='11' height='2' fill='%23F7F5EE'/%3E%3Crect x='8' y='13' width='15' height='2' fill='%23F5B800'/%3E%3Crect x='8' y='17' width='7' height='2' fill='%23F7F5EE'/%3E%3Crect x='13' y='23' width='6' height='4' fill='%23111111'/%3E%3Crect x='8' y='27' width='16' height='3' fill='%23111111'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,500;0,700;0,800;1,500&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,500;0,700;0,800;1,500&family=Press+Start+2P&family=Space+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-paper: #F7F5EE;
       --bg-concrete: #E9E5D8;
       --ink: #111111;
-      --cobalt: #0047AB;
-      --vermilion: #D92B2B;
-      --cadmium: #F2B705;
-      --emerald: #15803D;
+      --cobalt: #1B4FD8;
+      --vermilion: #D93025;
+      --cadmium: #F5B800;
+      --emerald: #188038;
       --white: #FFFFFF;
       --border-w: 3px;
     }
@@ -366,6 +367,49 @@
       margin-bottom: 12px;
     }
 
+    /* Stående väggplanscher bredvid varandra */
+    .poster-standing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .poster-standing-card {
+      background: var(--white);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      min-height: 148px;
+    }
+
+    .poster-standing-ru {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--cobalt);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    @media (max-width: 460px) {
+      .poster-standing-grid {
+        gap: 6px;
+      }
+      .poster-standing-card {
+        padding: 10px 5px;
+        min-height: 132px;
+      }
+      .poster-standing-ru {
+        font-size: 0.72rem;
+      }
+    }
+
     .creator-debug-bar {
       background: var(--ink);
       color: var(--cadmium);
@@ -592,10 +636,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-    }
-    .audio-channel-card.muted-ch {
-      background: #E5E7EB;
-      opacity: 0.72;
     }
     .freq-bars {
       display: flex;
@@ -1187,6 +1227,8 @@ const VOCAB_DB = {
   'забыть':      { ru: 'забыть',      tr: 'zabýt',         sv: 'glömma',         group: 'forget' },
   'слушать':     { ru: 'слушать',     tr: 'slúsjat',       sv: 'lyssna',         group: 'listen' },
   'искать':      { ru: 'искать',      tr: 'iskát',         sv: 'leta',           group: 'search' },
+  'вижу':        { ru: 'вижу',        tr: 'vízju',         sv: 'jag ser',        group: 'see' },
+  'слышу':       { ru: 'слышу',       tr: 'slýsju',        sv: 'jag hör',        group: 'hear' },
 
   // Förnödenheter (Mat & dryck)
   'хлеб':        { ru: 'хлеб',        tr: 'chleb',         sv: 'bröd',           group: 'bread' },
@@ -1300,82 +1342,86 @@ const GRAMMAR_LESSONS = [
    4. VÄGGPLANSCHER, RYSKA FÖRNÖDENHETER & ENGELSKA FORSKNINGSFRAGMENT
    ============================================================================ */
 const WALL_POSTERS = {
-  // Labyrint I
   wp1: {
     title: 'VÄGGPLANSCH // 01',
     cards: [
-      { icon: 'wave_blue', ru: 'СИНЕЕ МОРЕ', hint: 'Bilden föreställer ett vidsträckt, blått hav. Under motivet står det СИНЕЕ МОРЕ.' },
-      { icon: 'clock_round', ru: 'КРУГЛОЕ ВРЕМЯ', hint: 'En helt rund urtavla med två visare. Texten under lyder КРУГЛОЕ ВРЕМЯ.' }
+      { icon: 'wave_blue', ru: 'СИНЕЕ МОРЕ' },
+      { icon: 'clock_round', ru: 'КРУГЛОЕ ВРЕМЯ' },
+      { icon: 'cross_red', ru: 'КРАСНЫЙ КРЕСТ' }
     ],
-    note: 'Ordstammarna син- (blå) och круг- (rund/cirkel) verkar återkomma i flera instruktioner.'
+    note: 'Ordstammarna син- (blå), красн- (röd) och круг- (cirkel) återkommer i olika ändelser.'
   },
   wp2: {
     title: 'VÄGGPLANSCH // 02',
     cards: [
-      { icon: 'walk_go', ru: 'ИДИ / БЫСТРО', hint: 'Gröna pilar som pekar framåt i enkel och dubbel takt.' },
-      { icon: 'hand_stop', ru: 'СТОЙ!', hint: 'En knallröd stoppsymbol med en vit kvadrat i mitten.' }
+      { icon: 'square_yellow', ru: 'ЖЁЛТЫЙ КВАДРАТ' },
+      { icon: 'triangle_green', ru: 'ЗЕЛЁНЫЙ ТРЕУГОЛЬНИК' },
+      { icon: 'not_red_circle', ru: 'НЕ КРАСНЫЙ' }
     ],
-    note: 'På nästa terminal måste jag följa skärmens kommandon steg för steg utan att röra mig vid rött.'
+    note: 'НЕ framför ett ord verkar betyda inte.'
   },
   wp3: {
     title: 'VÄGGPLANSCH // 03',
     cards: [
-      { icon: 'cross_red', ru: 'КРАСНЫЙ КРЕСТ', hint: 'Ett kors målat i starkt rött. Under står det КРАСНЫЙ КРЕСТ.' },
-      { icon: 'star_yellow', ru: 'ЖЁЛТАЯ ЗВЕЗДА', hint: 'En klar gul stjärna. Under står det ЖЁЛТАЯ ЗВЕЗДА.' },
-      { icon: 'ban_sign', ru: 'НЕ = ✗', hint: 'Ett rött överkryssningstecken bredvid ordet НЕ.' }
+      { icon: 'walk_go', ru: 'ИДИ • БЫСТРО' },
+      { icon: 'hand_stop', ru: 'СТОЙ!' },
+      { icon: 'scale_heavy', ru: 'ЖЕЛЕЗО ТЯЖЕЛЕЕ • ПЁРЫШКО ЛЕГЧЕ' }
     ],
-    note: 'НЕ måste betyda "inte" — det vänder på betydelsen av ordet som kommer efter.'
+    note: 'ИДИ = gå, СТОЙ = stanna, БЫСТРО = snabbt. ТЯЖЕЛЕЕ = tyngre och ЛЕГЧЕ = lättare.'
   },
   wp4: {
     title: 'VÄGGPLANSCH // 04',
     cards: [
-      { icon: 'scale_heavy', ru: 'ТЯЖЕЛЕЕ (>) / ЛЕГЧЕ (<)', hint: 'En vågbalk som lutar åt ena sidan med matematiska tecken bredvid.' },
-      { icon: 'pos_between', ru: 'СЛЕВА ОТ ← | МЕЖДУ | → СПРАВА ОТ', hint: 'Tre block på rad där mittenblocket och sidopilarna är markerade.' }
+      { icon: 'pos_left', ru: 'СЛЕВА ОТ' },
+      { icon: 'pos_between', ru: 'МЕЖДУ' },
+      { icon: 'pos_right', ru: 'СПРАВА ОТ' }
     ],
-    note: 'Viktordning på lodet: ЖЕЛЕЗО (5 kg) > КАМЕНЬ (3 kg) > ПЁРЫШКО (1 kg).'
+    note: 'СЛЕВА ОТ = till vänster om, МЕЖДУ = mellan, СПРАВА ОТ = till höger om.'
   },
-
-  // Labyrint II
   wp5: {
     title: 'VÄGGPLANSCH // 05',
     cards: [
-      { icon: 'sun_morning', ru: 'УТРО (07:00) • ДЕНЬ (13:00)', hint: 'En gul sol och två klockslag från första halvan av dygnet.' },
-      { icon: 'moon_night', ru: 'ВЕЧЕР (19:00) • НОЧЬ (02:00)', hint: 'En halvmåne och två sena klockslag.' }
+      { icon: 'sunrise_early', ru: 'РАНО<br>УТРО (07:00)' },
+      { icon: 'sun_morning', ru: 'ДЕНЬ (13:00)' },
+      { icon: 'moon_night', ru: 'ВЕЧЕР (19:00)<br>НОЧЬ (02:00)<br>ПОЗДНО' }
     ],
     note: 'РАНО verkar betyda tidigt och ПОЗДНО sent.'
   },
   wp6: {
     title: 'VÄGGPLANSCH // 06',
     cards: [
-      { icon: 'num_odd', ru: 'НЕЧЁТНОЕ: 1, 3, 5, 7, 9', hint: 'En ruta med enbart udda siffror uppradade.' },
-      { icon: 'num_even', ru: 'ЧЁТНОЕ: 2, 4, 6, 8', hint: 'En ruta med enbart jämna siffror uppradade.' }
+      { icon: 'num_odd', ru: 'НЕЧЁТНОЕ: 1, 3, 5, 7, 9<br>1 = ПЕРВЫЙ' },
+      { icon: 'num_even', ru: 'ЧЁТНОЕ: 2, 4, 6, 8<br>9 = ПОСЛЕДНИЙ' },
+      { icon: 'num_gt', ru: '9 БОЛЬШЕ 5' }
     ],
     note: 'ПЕРВЫЙ = första, ПОСЛЕДНИЙ = sista, БОЛЬШЕ = större än.'
   },
   wp7: {
     title: 'VÄGGPLANSCH // 07',
     cards: [
-      { icon: 'pos_between', ru: 'ВЧЕРА → СЕЙЧАС → ЗАВТРА', hint: 'Tre tidrutor kopplade med pilar från vänster till höger (igår → nu → imorgon).' }
+      { icon: 'time_past', ru: 'ВЧЕРА<br>ДО СЕЙЧАС' },
+      { icon: 'time_now', ru: 'СЕЙЧАС' },
+      { icon: 'time_future', ru: 'ЗАВТРА<br>ПОСЛЕ СЕЙЧАС' }
     ],
-    note: 'ДО = före och ПОСЛЕ = efter.'
+    note: 'ВЧЕРА → СЕЙЧАС → ЗАВТРА (igår, nu, imorgon). ДО = före och ПОСЛЕ = efter.'
   },
-
-  // Labyrint III
   wp8: {
     title: 'VÄGGPLANSCH // 08',
     cards: [
-      { icon: 'wave_sound', ru: 'ГРОМКО / ТИХО', hint: 'Ljudstaplar som går från maxhöjd till nästan noll.' },
-      { icon: 'pitch_high', ru: 'ВЫСОКО / НИЗКО', hint: 'En tät, spetsig vågform bredvid en låg, utdragen våg.' }
+      { icon: 'wave_sound', ru: 'ГРОМКО • ВЫСОКО' },
+      { icon: 'wave_quiet', ru: 'ТИХО • НИЗКО' },
+      { icon: 'eye_ear', ru: 'ВИЖУ • СЛЫШУ' }
     ],
-    note: 'Det handlar om ljudstyrka (högt/tyst) och tonhöjd (ljust/mörkt).'
+    note: 'ГРОМКО = högt (ljud), ТИХО = tyst, ВЫСОКО = ljus ton, НИЗКО = mörk ton.'
   },
   wp9: {
     title: 'VÄGGPLANSCH // 09',
     cards: [
-      { icon: 'truth_check', ru: 'ПРАВДА (1) / ЛОЖЬ (0)', hint: 'En grön bock bredvid ettan och ett kryss vid nollan.' },
-      { icon: 'arrow_fwd', ru: 'ВПЕРЁД ↑ | НАЛЕВО ← | НАПРАВО →', hint: 'Tre riktningspilar ritade på ett rutnät.' }
+      { icon: 'truth_check', ru: 'ПРАВДА' },
+      { icon: 'lie_cross', ru: 'ЛОЖЬ' },
+      { icon: 'brain_key', ru: 'ПАМЯТЬ • СВОБОДА' }
     ],
-    note: 'ПАМЯТЬ = minne, СТРАХ = rädsla, СВОБОДА = frihet.'
+    note: 'ПРАВДА = sanning, ЛОЖЬ = lögn, ПАМЯТЬ = minne, СВОБОДА = frihet.'
   }
 };
 
@@ -1388,7 +1434,6 @@ const RATIONS_DB = {
   r6: { id: 'r6', ru: 'СУП', tr: 'sup', sv: 'soppa', desc: 'Varm buljong i en isolerad behållare.' }
 };
 
-/* Sporadiska engelska loggfragment (bara i utvalda rum: 4, 7, 12, 15, 18, 22, 27) */
 const ENGLISH_LOGS = {
   log4: {
     id: 'log4',
@@ -1450,11 +1495,11 @@ const ENGLISH_LOGS = {
     title: 'RESTRICTED FILE // ETHICS OVERRIDE #00',
     text: `<p style="font-family:'JetBrains Mono',monospace; background:#FFF; padding:10px; border:2px solid #111;">
              "ETHICS OVERRIDE #00 — Status: APPROVED.<br>
-             Principal Investigator signed personal waiver prior to induction.<br>
+             PI / Lead: self-administered waiver, no abort.<br>
              Strict instruction from Lead: do NOT abort regardless of subject distress.<br>
              — [SIGNATURE REDACTED]"
            </p>
-           <p style="font-size:0.8rem; color:#444;">Vänta... <em>"Principal Investigator signed personal waiver"</em>? Vem är försöksledaren egentligen?</p>`
+           <p style="font-size:0.8rem; color:#444;">Vänta... <em>"PI / Lead: self-administered waiver, no abort"</em>? Vem är försöksledaren egentligen?</p>`
   }
 };
 
@@ -1472,10 +1517,10 @@ const PUZZLES = {
     calibration: ['СИНИЙ = blå', 'КРУГ = cirkel'],
     vocabKeys: ['положи', 'синий', 'круг', 'коробку'],
     items: [
-      { id: 'blue_circle', shape: 'circle', color: '#0047AB', label: '01' },
-      { id: 'red_square', shape: 'square', color: '#D92B2B', label: '02' },
-      { id: 'yellow_circle', shape: 'circle', color: '#F2B705', label: '03' },
-      { id: 'blue_square', shape: 'square', color: '#0047AB', label: '04' }
+      { id: 'blue_circle', shape: 'circle', color: '#1D4ED8', label: '01' },
+      { id: 'red_square', shape: 'square', color: '#DC2626', label: '02' },
+      { id: 'yellow_circle', shape: 'circle', color: '#EAB308', label: '03' },
+      { id: 'blue_square', shape: 'square', color: '#1D4ED8', label: '04' }
     ],
     validate: (sel) => sel.length === 1 && sel[0] === 'blue_circle',
     successMsg: 'ПРИНЯТО ✓'
@@ -1511,9 +1556,9 @@ const PUZZLES = {
     calibration: ['ТОЛЬКО = endast', 'КРАСНЫЙ ИЛИ ЖЁЛТЫЙ = röd eller gul'],
     vocabKeys: ['только', 'красный', 'или', 'жёлтый'],
     cases: [
-      { color: '#D92B2B', colorName: 'Röd', shape: 'circle', count: 1, valid: true },
-      { color: '#0047AB', colorName: 'Blå', shape: 'square', count: 2, valid: false },
-      { color: '#F2B705', colorName: 'Gul', shape: 'triangle', count: 1, valid: true }
+      { color: '#DC2626', colorName: 'Röd', shape: 'circle', count: 1, valid: true },
+      { color: '#1D4ED8', colorName: 'Blå', shape: 'square', count: 2, valid: false },
+      { color: '#EAB308', colorName: 'Gul', shape: 'triangle', count: 1, valid: true }
     ],
     successMsg: 'ПРИНЯТО ✓'
   },
@@ -1526,11 +1571,11 @@ const PUZZLES = {
     calibration: ['ВЫБЕРИ ВСЕ = välj alla', 'КРАСНЫЕ КВАДРАТЫ = röda kvadrater'],
     vocabKeys: ['выбери', 'все', 'красные', 'квадраты'],
     items: [
-      { id: 'rq1', shape: 'square', color: '#D92B2B', label: '01' },
-      { id: 'bs1', shape: 'square', color: '#0047AB', label: '02' },
-      { id: 'rq2', shape: 'square', color: '#D92B2B', label: '03' },
-      { id: 'rc1', shape: 'circle', color: '#D92B2B', label: '04' },
-      { id: 'rq3', shape: 'square', color: '#D92B2B', label: '05' }
+      { id: 'rq1', shape: 'square', color: '#DC2626', label: '01' },
+      { id: 'bs1', shape: 'square', color: '#1D4ED8', label: '02' },
+      { id: 'rq2', shape: 'square', color: '#DC2626', label: '03' },
+      { id: 'rc1', shape: 'circle', color: '#DC2626', label: '04' },
+      { id: 'rq3', shape: 'square', color: '#DC2626', label: '05' }
     ],
     validate: (sel) => sel.length === 3 && ['rq1', 'rq2', 'rq3'].every(x => sel.includes(x)),
     successMsg: 'ПРИНЯТО ✓'
@@ -1587,17 +1632,17 @@ const PUZZLES = {
     id: 'p10', lab: 2, chamber: 10,
     title: 'ТЕРМИНАЛ 10 // ВРЕМЯ',
     type: 'clock',
-    russian: 'ВЫБЕРИ: УТРО ИЛИ НОЧЬ? СЕЙЧАС 02:00 — ЭТО...',
-    swedishCheat: 'Klockan är 02:00 → Välj НОЧЬ (natt).',
-    calibration: ['УТРО = morgon (07:00)', 'НОЧЬ = natt (02:00)'],
-    vocabKeys: ['утро', 'ночь', 'сейчас'],
+    russian: 'НЕ НОЧЬ И НЕ ВЕЧЕР. ОЧЕНЬ РАНО.',
+    swedishCheat: 'Inte natt och inte kväll, mycket tidigt → Välj УТРО (morgon).',
+    calibration: ['УТРО = morgon', 'ВЕЧЕР = kväll', 'НОЧЬ = natt', 'РАНО = tidigt'],
+    vocabKeys: ['утро', 'ночь', 'вечер', 'рано'],
     options: [
-      { id: 'morning', ru: 'УТРО', sub: '07:00' },
-      { id: 'day', ru: 'ДЕНЬ', sub: '13:00' },
-      { id: 'evening', ru: 'ВЕЧЕР', sub: '19:00' },
-      { id: 'night', ru: 'НОЧЬ', sub: '02:00' }
+      { id: 'morning', ru: 'УТРО' },
+      { id: 'day', ru: 'ДЕНЬ' },
+      { id: 'evening', ru: 'ВЕЧЕР' },
+      { id: 'night', ru: 'НОЧЬ' }
     ],
-    correctId: 'night',
+    correctId: 'morning',
     successMsg: 'ПРИНЯТО ✓'
   },
   p11: {
@@ -1626,31 +1671,31 @@ const PUZZLES = {
     id: 'p13', lab: 2, chamber: 13,
     title: 'ТЕРМИНАЛ 13 // ПОРЯДОК',
     type: 'timeline',
-    russian: 'ПОРЯДОК: ВЧЕРА → СЕЙЧАС → ЗАВТРА.',
-    swedishCheat: 'Plats 1: ВЧЕРА (igår) | Plats 2: СЕЙЧАС (nu) | Plats 3: ЗАВТРА (imorgon).',
-    calibration: ['ВЧЕРА = igår', 'СЕЙЧАС = nu', 'ЗАВТРА = imorgon'],
-    vocabKeys: ['вчера', 'сейчас', 'завтра'],
+    russian: 'ПОРЯДОК ДНЯ: ОТ РАНО К ПОЗДНО.',
+    swedishCheat: 'Plats 1: УТРО (morgon) | Plats 2: ДЕНЬ (dag) | Plats 3: ВЕЧЕР (kväll).',
+    calibration: ['РАНО = tidigt (УТРО)', 'ПОЗДНО = sent (ВЕЧЕР)'],
+    vocabKeys: ['утро', 'день', 'вечер', 'рано', 'поздно'],
     cards: [
-      { id: 'tomorrow', ru: 'ЗАВТРА' },
-      { id: 'yesterday', ru: 'ВЧЕРА' },
-      { id: 'now', ru: 'СЕЙЧАС' }
+      { id: 'evening', ru: 'ВЕЧЕР' },
+      { id: 'morning', ru: 'УТРО' },
+      { id: 'day', ru: 'ДЕНЬ' }
     ],
-    solution: ['yesterday', 'now', 'tomorrow'],
+    solution: ['morning', 'day', 'evening'],
     successMsg: 'ПРИНЯТО ✓'
   },
   p14: {
     id: 'p14', lab: 2, chamber: 14,
     title: 'ТЕРМИНАЛ 14 // ВРЕМЯ',
     type: 'clock',
-    russian: 'НЕ УТРО И НЕ ВЕЧЕР. СЕЙЧАС 13:00.',
-    swedishCheat: 'Inte morgon och inte kväll, klockan 13:00 → ДЕНЬ.',
-    calibration: ['УТРО = morgon', 'ДЕНЬ = dag (13:00)', 'ВЕЧЕР = kväll'],
-    vocabKeys: ['утро', 'день', 'вечер', 'не'],
+    russian: 'НЕ РАНО И НЕ ПОЗДНО. ПОСЛЕ УТРА, ДО ВЕЧЕРА.',
+    swedishCheat: 'Inte tidigt och inte sent; efter morgon, före kväll → ДЕНЬ (dag).',
+    calibration: ['УТРО = morgon', 'ДЕНЬ = dag', 'ВЕЧЕР = kväll', 'ПОСЛЕ = efter', 'ДО = före'],
+    vocabKeys: ['утро', 'день', 'вечер', 'рано', 'поздно'],
     options: [
-      { id: 'morning', ru: 'УТРО', sub: '07:00' },
-      { id: 'day', ru: 'ДЕНЬ', sub: '13:00' },
-      { id: 'evening', ru: 'ВЕЧЕР', sub: '19:00' },
-      { id: 'night', ru: 'НОЧЬ', sub: '02:00' }
+      { id: 'morning', ru: 'УТРО' },
+      { id: 'day', ru: 'ДЕНЬ' },
+      { id: 'evening', ru: 'ВЕЧЕР' },
+      { id: 'night', ru: 'НОЧЬ' }
     ],
     correctId: 'day',
     successMsg: 'ПРИНЯТО ✓'
@@ -1681,16 +1726,16 @@ const PUZZLES = {
     id: 'p17', lab: 2, chamber: 17,
     title: 'ТЕРМИНАЛ 17 // ПОРЯДОК',
     type: 'timeline',
-    russian: 'ПОРЯДОК ДОСТУПА: ДО → СЕЙЧАС → ПОСЛЕ.',
-    swedishCheat: 'Plats 1: ДО (före) | Plats 2: СЕЙЧАС (nu) | Plats 3: ПОСЛЕ (efter).',
-    calibration: ['ДО = före', 'СЕЙЧАС = nu', 'ПОСЛЕ = efter'],
-    vocabKeys: ['до', 'сейчас', 'после'],
+    russian: 'РАССТАВЬ ПО ВРЕМЕНИ: ОТ ТОГО, ЧТО БЫЛО ДО, К ТОМУ, ЧТО БУДЕТ ПОСЛЕ.',
+    swedishCheat: 'Plats 1: ВЧЕРА (igår) | Plats 2: СЕЙЧАС (nu) | Plats 3: ЗАВТРА (imorgon).',
+    calibration: ['ДО = före (ВЧЕРА)', 'СЕЙЧАС = nu', 'ПОСЛЕ = efter (ЗАВТРА)'],
+    vocabKeys: ['до', 'сейчас', 'после', 'вчера', 'завтра'],
     cards: [
-      { id: 'after', ru: 'ПОСЛЕ' },
-      { id: 'before', ru: 'ДО' },
+      { id: 'tomorrow', ru: 'ЗАВТРА' },
+      { id: 'yesterday', ru: 'ВЧЕРА' },
       { id: 'now', ru: 'СЕЙЧАС' }
     ],
-    solution: ['before', 'now', 'after'],
+    solution: ['yesterday', 'now', 'tomorrow'],
     successMsg: 'ПРИНЯТО ✓'
   },
   p18: {
@@ -1805,15 +1850,18 @@ const PUZZLES = {
   },
   p26: {
     id: 'p26', lab: 3, chamber: 26,
-    title: 'ТЕРМИНАЛ 26 // МОСТ',
-    type: 'bridge',
-    russian: 'МАРШРУТ: ВПЕРЁД, НАЛЕВО, ВПЕРЁД, ВПЕРЁД.',
-    swedishCheat: 'Följ rutten från start: Upp (ВПЕРЁД), Vänster (НАЛЕВО), Upp (ВПЕРЁД), Upp (ВПЕРЁД).',
-    calibration: ['ВПЕРЁД = framåt (uppåt)', 'НАЛЕВО = åt vänster'],
-    vocabKeys: ['вперёд', 'налево', 'направо'],
-    start: { x: 2, y: 3 },
-    goal: { x: 1, y: 0 },
-    steps: ['up', 'left', 'up', 'up'],
+    title: 'ТЕРМИНАЛ 26 // ПОРЯДОК',
+    type: 'timeline',
+    russian: 'ПУТЬ К ВЫХОДУ: СНАЧАЛА ПАМЯТЬ, ПОТОМ ПРАВДА, В КОНЦЕ СВОБОДА.',
+    swedishCheat: 'Plats 1: ПАМЯТЬ (minne) | Plats 2: ПРАВДА (sanning) | Plats 3: СВОБОДА (frihet).',
+    calibration: ['ПАМЯТЬ = minne', 'ПРАВДА = sanning', 'СВОБОДА = frihet'],
+    vocabKeys: ['память', 'правда', 'свобода'],
+    cards: [
+      { id: 'freedom', ru: 'СВОБОДА' },
+      { id: 'memory', ru: 'ПАМЯТЬ' },
+      { id: 'truth', ru: 'ПРАВДА' }
+    ],
+    solution: ['memory', 'truth', 'freedom'],
     successMsg: 'ПРИНЯТО ✓'
   },
   p27: {
@@ -1869,7 +1917,6 @@ const CAMERAS = [
   { x: 17, y: 13, localChamber: 9 }
 ];
 
-/* Objekt per labyrint (1, 2, 3) anpassade för 5x5-kammare */
 const LABYRINTH_OBJECTS = {
   1: [
     { x: 3,  y: 1,  type: 'poster', id: 'wp1' },
@@ -2416,7 +2463,6 @@ function renderLoop() {
 
   const rows = MAP_TEMPLATE.length;
   const cols = MAP_TEMPLATE[0].length;
-  const labAccent = state.currentLab === 1 ? '#0044CC' : state.currentLab === 2 ? '#E62E2D' : '#111111';
 
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
@@ -2441,14 +2487,14 @@ function renderLoop() {
         const doorId = getDoorIdFromChar(ch);
         const unlocked = state.unlockedDoors.includes(doorId);
         if (!unlocked) {
-          ctx.fillStyle = '#D92B2B';
+          ctx.fillStyle = '#DC2626';
           ctx.fillRect(px + 3, py + 3, TILE_SIZE - 6, TILE_SIZE - 6);
           ctx.strokeStyle = '#111111';
           ctx.lineWidth = 3;
           ctx.strokeRect(px + 3, py + 3, TILE_SIZE - 6, TILE_SIZE - 6);
           drawPixelKey(px + TILE_SIZE / 2, py + TILE_SIZE / 2);
         } else {
-          ctx.strokeStyle = '#15803D';
+          ctx.strokeStyle = '#16A34A';
           ctx.lineWidth = 2.5;
           ctx.strokeRect(px + 5, py + 5, TILE_SIZE - 10, TILE_SIZE - 10);
         }
@@ -2462,13 +2508,13 @@ function renderLoop() {
 
         ctx.fillStyle = '#111111';
         ctx.fillRect(px + 7, py + 7, TILE_SIZE - 10, TILE_SIZE - 10);
-        ctx.fillStyle = isPulsing ? '#F2B705' : (solved ? '#15803D' : '#0047AB');
+        ctx.fillStyle = isPulsing ? '#EAB308' : (solved ? '#16A34A' : '#1D4ED8');
         ctx.fillRect(px + 4, py + 4, TILE_SIZE - 10, TILE_SIZE - 10);
         ctx.strokeStyle = '#111111';
         ctx.lineWidth = 2.5;
         ctx.strokeRect(px + 4, py + 4, TILE_SIZE - 10, TILE_SIZE - 10);
 
-        ctx.fillStyle = solved ? '#111111' : '#F2B705';
+        ctx.fillStyle = solved ? '#111111' : '#EAB308';
         ctx.fillRect(px + 9, py + 9, TILE_SIZE - 20, TILE_SIZE * 0.35);
 
         ctx.fillStyle = solved ? '#22C55E' : '#111111';
@@ -2479,7 +2525,7 @@ function renderLoop() {
 
       // Utgång (SLUSS / UT)
       if (ch === 'E') {
-        ctx.fillStyle = '#15803D';
+        ctx.fillStyle = '#16A34A';
         ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
         ctx.strokeStyle = '#111111';
         ctx.lineWidth = 3;
@@ -2532,7 +2578,7 @@ function renderLoop() {
     ctx.fillRect(-6, -4, 14, 8);
     ctx.strokeRect(-6, -4, 14, 8);
     if (Math.floor(animFrame / 20) % 2 === 0) {
-      ctx.fillStyle = '#E62E2D';
+      ctx.fillStyle = '#DC2626';
       ctx.fillRect(6, -2, 3, 4);
     }
     ctx.restore();
@@ -2547,16 +2593,16 @@ function renderLoop() {
 function drawPixelKey(cx, cy) {
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.fillStyle = '#F2B705';
+  ctx.fillStyle = '#EAB308';
   ctx.strokeStyle = '#111111';
   ctx.lineWidth = 1.8;
 
   ctx.fillRect(-11, -5, 9, 10);
   ctx.strokeRect(-11, -5, 9, 10);
-  ctx.fillStyle = '#D92B2B';
+  ctx.fillStyle = '#DC2626';
   ctx.fillRect(-8, -2, 3, 4);
 
-  ctx.fillStyle = '#F2B705';
+  ctx.fillStyle = '#EAB308';
   ctx.fillRect(-2, -2, 13, 4);
   ctx.strokeRect(-2, -2, 13, 4);
 
@@ -2571,14 +2617,12 @@ function drawPosterTile(px, py, viewed) {
   const w = s - pad * 2;
   const h = s - pad * 2;
 
-  // Ram: kadmiumgul när oläst, dämpad skiffer/vit när sedd
-  ctx.fillStyle = viewed ? '#E5E7EB' : '#F2B705';
+  ctx.fillStyle = viewed ? '#E5E7EB' : '#EAB308';
   ctx.fillRect(px + pad, py + pad, w, h);
   ctx.strokeStyle = viewed ? '#64748B' : '#111111';
   ctx.lineWidth = 2.4;
   ctx.strokeRect(px + pad, py + pad, w, h);
 
-  // Inre planschyta
   const ix = px + pad + 3;
   const iy = py + pad + 3;
   const iw = w - 6;
@@ -2586,14 +2630,13 @@ function drawPosterTile(px, py, viewed) {
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(ix, iy, iw, ih);
 
-  // Mini-illustration (himmel, sol, berg) + textrader
   ctx.fillStyle = viewed ? '#CBD5E1' : '#93C5FD';
   ctx.fillRect(ix, iy, iw, ih * 0.55);
 
-  ctx.fillStyle = viewed ? '#94A3B8' : '#F2B705';
+  ctx.fillStyle = viewed ? '#94A3B8' : '#EAB308';
   ctx.fillRect(ix + iw - 7, iy + 2, 5, 5);
 
-  ctx.fillStyle = viewed ? '#64748B' : '#0047AB';
+  ctx.fillStyle = viewed ? '#64748B' : '#1D4ED8';
   ctx.beginPath();
   ctx.moveTo(ix, iy + ih * 0.55);
   ctx.lineTo(ix + iw * 0.45, iy + 4);
@@ -2601,23 +2644,20 @@ function drawPosterTile(px, py, viewed) {
   ctx.closePath();
   ctx.fill();
 
-  // Textlinjer under bilden
   ctx.fillStyle = viewed ? '#64748B' : '#111111';
   ctx.fillRect(ix + 2, iy + ih * 0.68, iw - 4, 2);
   ctx.fillRect(ix + 2, iy + ih * 0.84, iw * 0.65, 2);
 
   if (!viewed) {
-    // Blinkande indikatorprick i övre högra hörnet
     if (Math.floor(animFrame / 16) % 2 === 0) {
-      ctx.fillStyle = '#D92B2B';
+      ctx.fillStyle = '#DC2626';
       ctx.fillRect(px + s - 10, py + 3, 7, 7);
       ctx.strokeStyle = '#111111';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(px + s - 10, py + 3, 7, 7);
     }
   } else {
-    // Liten grön bock-badge när planschen redan har setts
-    ctx.fillStyle = '#15803D';
+    ctx.fillStyle = '#16A34A';
     ctx.fillRect(px + s - 13, py + s - 13, 10, 10);
     ctx.strokeStyle = '#111111';
     ctx.lineWidth = 1.5;
@@ -2634,21 +2674,19 @@ function drawRationTile(px, py) {
   const bob = Math.sin(animFrame * 0.08 + px) * 1.8;
   const cy = py + s / 2 + bob;
 
-  // Vänster: Fältflaska / dryck (koboltblå med gulkork)
-  ctx.fillStyle = '#0047AB';
+  ctx.fillStyle = '#1D4ED8';
   ctx.fillRect(px + 9, cy - 5, 11, 14);
   ctx.strokeStyle = '#111111';
   ctx.lineWidth = 2;
   ctx.strokeRect(px + 9, cy - 5, 11, 14);
-  ctx.fillStyle = '#F2B705';
+  ctx.fillStyle = '#EAB308';
   ctx.fillRect(px + 12, cy - 9, 5, 4);
   ctx.strokeRect(px + 12, cy - 9, 5, 4);
 
-  // Höger: Matranson / frukt (vermilionröd med grönt blad)
-  ctx.fillStyle = '#D92B2B';
+  ctx.fillStyle = '#DC2626';
   ctx.fillRect(px + 22, cy - 3, 12, 12);
   ctx.strokeRect(px + 22, cy - 3, 12, 12);
-  ctx.fillStyle = '#15803D';
+  ctx.fillStyle = '#16A34A';
   ctx.fillRect(px + 27, cy - 7, 6, 4);
   ctx.strokeRect(px + 27, cy - 7, 6, 4);
 }
@@ -2674,7 +2712,7 @@ function drawComputerTerminal(px, py, isRead) {
     const ex = px + s / 2 - 9;
     const ey = py - 4 + bob;
 
-    ctx.fillStyle = blink ? '#F5B800' : '#FFFFFF';
+    ctx.fillStyle = blink ? '#EAB308' : '#FFFFFF';
     ctx.fillRect(ex, ey, 18, 12);
     ctx.strokeStyle = '#111111';
     ctx.lineWidth = 2;
@@ -2698,7 +2736,7 @@ function drawHealStation(px, py) {
   ctx.strokeStyle = '#111111';
   ctx.lineWidth = 2.5;
   ctx.strokeRect(px + 6, py + 6, TILE_SIZE - 12, TILE_SIZE - 12);
-  ctx.fillStyle = '#E62E2D';
+  ctx.fillStyle = '#DC2626';
   ctx.font = 'bold 16px "JetBrains Mono"';
   ctx.textAlign = 'center';
   ctx.fillText('♥', px + TILE_SIZE / 2, py + TILE_SIZE / 2 + 6);
@@ -2717,13 +2755,13 @@ function drawPlayer(px, py) {
   ctx.ellipse(cx, py + s - 6, s * 0.28, s * 0.11, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#F5B800';
+  ctx.fillStyle = '#EAB308';
   ctx.fillRect(cx - s * 0.24, cy - s * 0.08, s * 0.48, s * 0.26);
   ctx.strokeStyle = '#111111';
   ctx.lineWidth = 2;
   ctx.strokeRect(cx - s * 0.24, cy - s * 0.08, s * 0.48, s * 0.26);
 
-  ctx.fillStyle = '#0044CC';
+  ctx.fillStyle = '#1D4ED8';
   ctx.fillRect(cx - s * 0.18, cy - s * 0.05, s * 0.36, s * 0.28);
   ctx.strokeRect(cx - s * 0.18, cy - s * 0.05, s * 0.36, s * 0.28);
 
@@ -2754,23 +2792,37 @@ function renderShapeSVG(shape, color, size = 40) {
   if (shape === 'square') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" fill="${color}" stroke="${s}" stroke-width="${sw}"/></svg>`;
   if (shape === 'triangle') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><polygon points="24,7 42,40 6,40" fill="${color}" stroke="${s}" stroke-width="${sw}"/></svg>`;
   if (shape === 'cross') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><path d="M18 7 H30 V18 H41 V30 H30 V41 H18 V30 H7 V18 H18 Z" fill="${color}" stroke="${s}" stroke-width="${sw}"/></svg>`;
-  if (shape === 'wave_blue') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="4" y="6" width="40" height="36" fill="#DBEAFE" stroke="${s}" stroke-width="2.5"/><path d="M4 26 Q14 18 24 26 T44 26 L44 42 L4 42 Z" fill="#0044CC" stroke="${s}" stroke-width="2"/></svg>`;
-  if (shape === 'cross_red') return renderShapeSVG('cross', '#E62E2D', size);
+  if (shape === 'wave_blue') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="4" y="6" width="40" height="36" fill="#DBEAFE" stroke="${s}" stroke-width="2.5"/><path d="M4 26 Q14 18 24 26 T44 26 L44 42 L4 42 Z" fill="#1B4FD8" stroke="${s}" stroke-width="2"/></svg>`;
+  if (shape === 'cross_red') return renderShapeSVG('cross', '#D93025', size);
+  if (shape === 'square_yellow') return renderShapeSVG('square', '#F5B800', size);
+  if (shape === 'triangle_green') return renderShapeSVG('triangle', '#188038', size);
+  if (shape === 'not_red_circle') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#D93025" stroke="${s}" stroke-width="3"/><line x1="10" y1="10" x2="38" y2="38" stroke="#111111" stroke-width="5"/><line x1="38" y1="10" x2="10" y2="38" stroke="#111111" stroke-width="5"/></svg>`;
   if (shape === 'star_yellow') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><polygon points="24,5 29,18 43,18 32,27 36,41 24,32 12,41 16,27 5,18 19,18" fill="#F5B800" stroke="${s}" stroke-width="2.5"/></svg>`;
-  if (shape === 'clock_round') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#FFFFFF" stroke="${s}" stroke-width="3"/><polyline points="24,13 24,24 32,24" fill="none" stroke="#0044CC" stroke-width="3"/></svg>`;
-  if (shape === 'ban_sign') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#FFFFFF" stroke="#E62E2D" stroke-width="4"/><line x1="13" y1="13" x2="35" y2="35" stroke="#E62E2D" stroke-width="4"/></svg>`;
-  if (shape === 'walk_go') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" fill="#009955" stroke="${s}" stroke-width="2.5"/><polygon points="18,14 34,24 18,34" fill="#FFFFFF"/></svg>`;
-  if (shape === 'hand_stop') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" fill="#E62E2D" stroke="${s}" stroke-width="2.5"/><rect x="15" y="15" width="18" height="18" fill="#FFFFFF"/></svg>`;
-  if (shape === 'scale_heavy') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><line x1="8" y1="30" x2="40" y2="18" stroke="${s}" stroke-width="3.5"/><polygon points="24,24 18,40 30,40" fill="#0044CC" stroke="${s}" stroke-width="2"/></svg>`;
-  if (shape === 'pos_between') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="6" y="18" width="8" height="12" fill="#FFFFFF" stroke="${s}" stroke-width="2"/><rect x="20" y="16" width="8" height="16" fill="#0044CC" stroke="${s}" stroke-width="2"/><rect x="34" y="18" width="8" height="12" fill="#FFFFFF" stroke="${s}" stroke-width="2"/></svg>`;
+  if (shape === 'clock_round') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#FFFFFF" stroke="${s}" stroke-width="3"/><polyline points="24,13 24,24 32,24" fill="none" stroke="#1B4FD8" stroke-width="3"/></svg>`;
+  if (shape === 'ban_sign') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#FFFFFF" stroke="#D93025" stroke-width="4"/><line x1="13" y1="13" x2="35" y2="35" stroke="#D93025" stroke-width="4"/></svg>`;
+  if (shape === 'walk_go') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" fill="#188038" stroke="${s}" stroke-width="2.5"/><polygon points="12,15 24,24 12,33" fill="#FFFFFF"/><polygon points="24,15 36,24 24,33" fill="#FFFFFF"/></svg>`;
+  if (shape === 'hand_stop') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" fill="#D93025" stroke="${s}" stroke-width="2.5"/><rect x="15" y="15" width="18" height="18" fill="#FFFFFF"/></svg>`;
+  if (shape === 'scale_heavy') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><line x1="8" y1="30" x2="40" y2="16" stroke="${s}" stroke-width="3.5"/><rect x="7" y="21" width="10" height="8" fill="#111111"/><circle cx="37" cy="12" r="4" fill="#F5B800" stroke="${s}" stroke-width="2"/><polygon points="24,24 18,40 30,40" fill="#1B4FD8" stroke="${s}" stroke-width="2"/></svg>`;
+  if (shape === 'pos_left') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="6" y="16" width="10" height="16" fill="#1B4FD8" stroke="${s}" stroke-width="2.5"/><rect x="20" y="18" width="8" height="12" fill="#FFFFFF" stroke="${s}" stroke-width="2"/><rect x="32" y="18" width="8" height="12" fill="#FFFFFF" stroke="${s}" stroke-width="2"/></svg>`;
+  if (shape === 'pos_between') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="6" y="18" width="8" height="12" fill="#FFFFFF" stroke="${s}" stroke-width="2"/><rect x="20" y="16" width="8" height="16" fill="#1B4FD8" stroke="${s}" stroke-width="2.5"/><rect x="34" y="18" width="8" height="12" fill="#FFFFFF" stroke="${s}" stroke-width="2"/></svg>`;
+  if (shape === 'pos_right') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="8" y="18" width="8" height="12" fill="#FFFFFF" stroke="${s}" stroke-width="2"/><rect x="20" y="18" width="8" height="12" fill="#FFFFFF" stroke="${s}" stroke-width="2"/><rect x="32" y="16" width="10" height="16" fill="#1B4FD8" stroke="${s}" stroke-width="2.5"/></svg>`;
+  if (shape === 'sunrise_early') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="32" fill="#FEF3C7" stroke="${s}" stroke-width="2.5"/><path d="M14 30 A10 10 0 0 1 34 30 Z" fill="#F5B800" stroke="${s}" stroke-width="2.5"/><line x1="6" y1="30" x2="42" y2="30" stroke="${s}" stroke-width="3"/></svg>`;
   if (shape === 'sun_morning') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><circle cx="24" cy="24" r="12" fill="#F5B800" stroke="${s}" stroke-width="3"/></svg>`;
   if (shape === 'moon_night') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" fill="#111111" stroke="${s}" stroke-width="2"/><circle cx="29" cy="20" r="10" fill="#F7F5EE"/></svg>`;
-  if (shape === 'num_odd') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" fill="#F5B800" stroke="${s}" stroke-width="3"/><text x="24" y="30" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">1·3</text></svg>`;
-  if (shape === 'num_even') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" fill="#0044CC" stroke="${s}" stroke-width="3"/><text x="24" y="30" font-size="18" font-weight="bold" text-anchor="middle" fill="#FFF">2·4</text></svg>`;
-  if (shape === 'wave_sound') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="8" y="22" width="6" height="18" fill="#0044CC"/><rect x="18" y="12" width="6" height="28" fill="#E62E2D"/><rect x="28" y="16" width="6" height="24" fill="#F5B800"/><rect x="38" y="8" width="6" height="32" fill="#009955"/></svg>`;
-  if (shape === 'pitch_high') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><polyline points="6,24 14,10 22,38 30,10 38,38 44,24" fill="none" stroke="#E62E2D" stroke-width="3"/></svg>`;
-  if (shape === 'truth_check') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" fill="#009955" stroke="${s}" stroke-width="3"/><polyline points="15,24 22,31 34,17" fill="none" stroke="#FFF" stroke-width="4"/></svg>`;
-  if (shape === 'arrow_fwd') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><polygon points="24,8 38,24 29,24 29,40 19,40 19,24 10,24" fill="#0044CC" stroke="${s}" stroke-width="2.5"/></svg>`;
+  if (shape === 'num_odd') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" fill="#F5B800" stroke="${s}" stroke-width="3"/><text x="24" y="30" font-size="16" font-weight="bold" text-anchor="middle" fill="#111">1·3</text></svg>`;
+  if (shape === 'num_even') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" fill="#1B4FD8" stroke="${s}" stroke-width="3"/><text x="24" y="30" font-size="16" font-weight="bold" text-anchor="middle" fill="#FFF">2·4</text></svg>`;
+  if (shape === 'num_gt') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" fill="#FFFFFF" stroke="${s}" stroke-width="3"/><text x="24" y="30" font-size="15" font-weight="bold" text-anchor="middle" fill="#D93025">9&gt;5</text></svg>`;
+  if (shape === 'time_past') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="6" y="16" width="10" height="16" fill="#1B4FD8" stroke="${s}" stroke-width="2.5"/><rect x="19" y="16" width="10" height="16" fill="#FFFFFF" stroke="${s}" stroke-width="2"/><rect x="32" y="16" width="10" height="16" fill="#FFFFFF" stroke="${s}" stroke-width="2"/></svg>`;
+  if (shape === 'time_now') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="6" y="16" width="10" height="16" fill="#FFFFFF" stroke="${s}" stroke-width="2"/><rect x="19" y="16" width="10" height="16" fill="#F5B800" stroke="${s}" stroke-width="2.5"/><rect x="32" y="16" width="10" height="16" fill="#FFFFFF" stroke="${s}" stroke-width="2"/></svg>`;
+  if (shape === 'time_future') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="6" y="16" width="10" height="16" fill="#FFFFFF" stroke="${s}" stroke-width="2"/><rect x="19" y="16" width="10" height="16" fill="#FFFFFF" stroke="${s}" stroke-width="2"/><rect x="32" y="16" width="10" height="16" fill="#188038" stroke="${s}" stroke-width="2.5"/></svg>`;
+  if (shape === 'wave_sound') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="8" y="12" width="6" height="28" fill="#D93025"/><rect x="18" y="8" width="6" height="32" fill="#D93025"/><rect x="28" y="10" width="6" height="30" fill="#F5B800"/><rect x="38" y="8" width="6" height="32" fill="#1B4FD8"/></svg>`;
+  if (shape === 'wave_quiet') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="8" y="34" width="6" height="6" fill="#1B4FD8"/><rect x="18" y="32" width="6" height="8" fill="#1B4FD8"/><rect x="28" y="35" width="6" height="5" fill="#188038"/><rect x="38" y="33" width="6" height="7" fill="#188038"/></svg>`;
+  if (shape === 'eye_ear') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><ellipse cx="17" cy="24" rx="10" ry="6" fill="#FFFFFF" stroke="${s}" stroke-width="2.5"/><circle cx="17" cy="24" r="3" fill="#1B4FD8"/><path d="M33 17 A7 7 0 0 1 33 31" fill="none" stroke="#D93025" stroke-width="3"/></svg>`;
+  if (shape === 'pitch_high') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><polyline points="6,24 14,10 22,38 30,10 38,38 44,24" fill="none" stroke="#D93025" stroke-width="3"/></svg>`;
+  if (shape === 'truth_check') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" fill="#188038" stroke="${s}" stroke-width="3"/><polyline points="15,24 22,31 34,17" fill="none" stroke="#FFF" stroke-width="4"/></svg>`;
+  if (shape === 'lie_cross') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" fill="#D93025" stroke="${s}" stroke-width="3"/><line x1="16" y1="16" x2="32" y2="32" stroke="#FFF" stroke-width="4"/><line x1="32" y1="16" x2="16" y2="32" stroke="#FFF" stroke-width="4"/></svg>`;
+  if (shape === 'brain_key') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><circle cx="17" cy="24" r="9" fill="#F5B800" stroke="${s}" stroke-width="3"/><rect x="26" y="21" width="15" height="6" fill="#F5B800" stroke="${s}" stroke-width="2.5"/><rect x="35" y="27" width="4" height="6" fill="#F5B800" stroke="${s}" stroke-width="2"/></svg>`;
+  if (shape === 'arrow_fwd') return `<svg width="${size}" height="${size}" viewBox="0 0 48 48"><polygon points="24,8 38,24 29,24 29,40 19,40 19,24 10,24" fill="#1B4FD8" stroke="${s}" stroke-width="2.5"/></svg>`;
   return '';
 }
 
@@ -2809,9 +2861,9 @@ function openPuzzleModal(puzzleId) {
 
   const fb = document.getElementById('puzzle-feedback');
   fb.textContent = state.solvedPuzzles.includes(p.id)
-    ? '✓ Porten är redan upplåst (du kan spela om för att öva).'
+    ? 'ПРИНЯТО ✓'
     : '';
-  fb.style.color = '#009955';
+  fb.style.color = '#16A34A';
 
   const attempts = state.puzzleAttempts[p.id] || 0;
   const calBox = document.getElementById('puzzle-calibration-box');
@@ -2819,7 +2871,7 @@ function openPuzzleModal(puzzleId) {
     calBox.style.display = 'block';
     calBox.innerHTML = `
       <div class="calibration-poster">
-        <div style="font-weight:800; font-size:0.74rem; color:#E62E2D; margin-bottom:4px;">
+        <div style="font-weight:800; font-size:0.74rem; color:#DC2626; margin-bottom:4px;">
           ⚠ KALIBRERINGSSTÖD (AKTIVERAT EFTER 2 FEL)
         </div>
         ${p.calibration.map(line => `<div style="font-size:0.78rem; font-weight:700;">• ${line}</div>`).join('')}
@@ -2845,7 +2897,7 @@ function openPuzzleModal(puzzleId) {
   else if (p.type === 'stamp') { workState = { caseIdx: 0 }; footerBar.style.display = 'none'; }
   else if (p.type === 'wires') workState = { selectedWire: null, connections: {} };
   else if (p.type === 'scale') workState = { leftWeights: [] };
-  else if (p.type === 'vocab_test') { workState = { wordIdx: 0 }; footerBar.style.display = 'none'; }
+  else if (p.type === 'vocab_test') { workState = { queue: [...p.words], wordIdx: 0 }; footerBar.style.display = 'none'; }
   else if (p.type === 'clock') workState = { selectedId: null };
   else if (p.type === 'keypad') workState = { code: '' };
   else if (p.type === 'timeline') workState = { slots: [null, null, null], selectedCard: null };
@@ -2862,13 +2914,13 @@ function renderPuzzleUI() {
   const p = currentPuzzle;
 
   if (p.type === 'vocab_test') {
-    const wordKey = p.words[workState.wordIdx];
+    const wordKey = workState.queue[workState.wordIdx];
     const entry = VOCAB_DB[wordKey];
     const options = buildCleanOptions(entry);
     area.innerHTML = `
       <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.75rem; font-weight:800;">
         <span class="tag" style="background:var(--cadmium);">СЛОВАРЬ</span>
-        <span>${workState.wordIdx + 1} / ${p.words.length}</span>
+        <span>${workState.wordIdx + 1} / ${workState.queue.length}</span>
       </div>
       <div class="neo-box" style="padding:16px; text-align:center; margin-bottom:12px;">
         <div style="font-size:1.55rem; font-weight:800;">${entry.ru}</div>
@@ -2911,7 +2963,7 @@ function renderPuzzleUI() {
     area.innerHTML = `
       <div class="sensor-screen">
         <div style="font-size:0.7rem; color:var(--cadmium); margin-bottom:4px;">${workState.stepIdx + 1} / ${p.sequence.length}</div>
-        <div class="pixel-font" style="font-size:1.4rem; color:${isStop ? '#D92B2B' : '#22C55E'};">${cmd}</div>
+        <div class="pixel-font" style="font-size:1.4rem; color:${isStop ? '#DC2626' : '#22C55E'};">${cmd}</div>
       </div>
       <div class="corridor-track">
         ${[0, 1, 2, 3, 4].map(idx => `
@@ -2944,10 +2996,10 @@ function renderPuzzleUI() {
     `;
   } else if (p.type === 'wires') {
     const wires = [
-      { id: 'red', label: 'A', color: '#D92B2B', tc: '#FFF' },
-      { id: 'blue', label: 'B', color: '#0047AB', tc: '#FFF' },
-      { id: 'yellow', label: 'C', color: '#F2B705', tc: '#111' },
-      { id: 'green', label: 'D', color: '#15803D', tc: '#FFF' }
+      { id: 'red', label: 'A', color: '#DC2626', tc: '#FFF' },
+      { id: 'blue', label: 'B', color: '#1D4ED8', tc: '#FFF' },
+      { id: 'yellow', label: 'C', color: '#EAB308', tc: '#111' },
+      { id: 'green', label: 'D', color: '#16A34A', tc: '#FFF' }
     ];
     area.innerHTML = `
       <div class="wire-grid">
@@ -2978,8 +3030,8 @@ function renderPuzzleUI() {
   } else if (p.type === 'scale') {
     const catalog = [
       { id: 'iron', ru: 'ЖЕЛЕЗО', w: 5, c: '#111111', tc: '#FFF' },
-      { id: 'stone', ru: 'КАМЕНЬ', w: 3, c: '#0047AB', tc: '#FFF' },
-      { id: 'feather', ru: 'ПЁРЫШКО', w: 1, c: '#F2B705', tc: '#111' }
+      { id: 'stone', ru: 'КАМЕНЬ', w: 3, c: '#1D4ED8', tc: '#FFF' },
+      { id: 'feather', ru: 'ПЁРЫШКО', w: 1, c: '#EAB308', tc: '#111' }
     ];
     const leftTotal = workState.leftWeights.reduce((a, b) => a + b.w, 0);
     const diff = leftTotal - p.rightWeight;
@@ -3015,8 +3067,7 @@ function renderPuzzleUI() {
         ${p.options.map(opt => `
           <div class="clock-tile ${workState.selectedId === opt.id ? 'selected' : ''}"
                onclick="SoundFX.step(); workState.selectedId='${opt.id}'; renderPuzzleUI();">
-            <div style="font-size:1.15rem; margin-bottom:4px;">${opt.ru}</div>
-            <div style="font-size:0.78rem; color:#444;">${opt.sub}</div>
+            <div style="font-size:1.15rem;">${opt.ru}</div>
           </div>
         `).join('')}
       </div>
@@ -3155,23 +3206,37 @@ window.placeTimelineSlot = function(idx) {
 };
 
 window.handleVocabTestPick = function(btn, isCorrect) {
+  const wKey = workState.queue[workState.wordIdx];
   if (isCorrect) {
     SoundFX.success();
     btn.classList.add('correct');
-    const wKey = currentPuzzle.words[workState.wordIdx];
+    document.querySelectorAll('#puzzle-interactive-area .quiz-option').forEach(b => b.disabled = true);
     if (!state.learnedVocab.includes(wKey)) state.learnedVocab.push(wKey);
     state.activeVocabQueue = state.activeVocabQueue.filter(q => q.key !== wKey);
     saveState();
 
     setTimeout(() => {
       workState.wordIdx++;
-      if (workState.wordIdx < currentPuzzle.words.length) renderPuzzleUI();
-      else onPuzzleSuccess();
+      if (workState.wordIdx < workState.queue.length) {
+        document.getElementById('puzzle-feedback').textContent = '';
+        renderPuzzleUI();
+      } else {
+        onPuzzleSuccess();
+      }
     }, 520);
   } else {
     btn.classList.add('wrong');
-    btn.disabled = true;
+    document.querySelectorAll('#puzzle-interactive-area .quiz-option').forEach(b => b.disabled = true);
+    workState.queue.push(wKey);
     onPuzzleFailure();
+    if (state.hearts > 0) {
+      setTimeout(() => {
+        if (document.getElementById('puzzle-modal').classList.contains('open')) {
+          workState.wordIdx++;
+          renderPuzzleUI();
+        }
+      }, 950);
+    }
   }
 };
 
@@ -3280,7 +3345,7 @@ function onPuzzleSuccess() {
   const p = currentPuzzle;
   SoundFX.success();
   const fb = document.getElementById('puzzle-feedback');
-  fb.style.color = '#15803D';
+  fb.style.color = '#16A34A';
   fb.textContent = p.successMsg || 'ПРИНЯТО ✓';
 
   if (!state.solvedPuzzles.includes(p.id)) {
@@ -3300,7 +3365,7 @@ function onPuzzleSuccess() {
 
   saveState();
   updateActionPrompt();
-  setTimeout(() => closeModal('puzzle-modal'), 1150);
+  setTimeout(() => closeModal('puzzle-modal'), 1050);
 }
 
 function onPuzzleFailure() {
@@ -3326,7 +3391,7 @@ function onPuzzleFailure() {
   saveState();
 
   const fb = document.getElementById('puzzle-feedback');
-  fb.style.color = '#D92B2B';
+  fb.style.color = '#DC2626';
 
   if (state.hearts === 0) {
     fb.textContent = 'ОШИБКА ✕ (0 ♥)';
@@ -3337,9 +3402,8 @@ function onPuzzleFailure() {
     return;
   }
 
-  fb.textContent = `ОШИБКА ✕ (-1 ♥)`;
+  fb.textContent = 'ОШИБКА ✕ (-1 ♥)';
 
-  // Om hon svarar fel mer än en gång: visa en centrerad frustrerad replik från Maja
   if (attempts > 1) {
     const line = FRUSTRATION_LINES[(attempts - 2) % FRUSTRATION_LINES.length];
     setTimeout(() => {
@@ -3394,22 +3458,20 @@ function openPosterModal(posterId) {
   }
 
   const html = `
-    ${wp.cards.map(c => `
-      <div class="neo-box" style="padding:11px; display:flex; align-items:center; gap:12px; margin-bottom:9px;">
-        <div>${renderShapeSVG(c.icon, '#111111', 38)}</div>
-        <div>
-          <div style="font-size:1rem; font-weight:800; color:var(--cobalt);">${c.ru}</div>
-          <div style="font-size:0.72rem; font-weight:800; color:#555; margin-top:4px;">MAJAS TOLKNING AV BILDEN:</div>
-          <div style="font-size:0.78rem; color:#222; font-style:italic;">"${c.hint}"</div>
+    <div class="poster-standing-grid">
+      ${wp.cards.map(c => `
+        <div class="poster-standing-card">
+          <div>${renderShapeSVG(c.icon, '#111111', 48)}</div>
+          <div class="poster-standing-ru">${c.ru}</div>
         </div>
-      </div>
-    `).join('')}
+      `).join('')}
+    </div>
     <p style="background:var(--bg-concrete); padding:9px; border-left:4px solid var(--ink); font-size:0.78rem; margin:0;">
-      <strong>MAJAS NOTERING:</strong> ${wp.note}
+      <strong>ANTECKNING:</strong> ${wp.note}
     </p>
   `;
   showCenterModal({
-    tag: 'VÄGGPLANSCH // TOLKNING',
+    tag: 'VÄGGPLANSCH',
     tagBg: 'var(--cadmium)',
     title: wp.title,
     html,
@@ -3491,7 +3553,7 @@ function openLogsOverview() {
     tagColor: 'var(--cadmium)',
     title: `INSAMLADE LOGGAR (${state.collectedLogs.length}/7)`,
     html,
-    btnText: 'STÄNG',
+    btnText: 'ЗАКРЫТЬ ✕',
     btnClass: 'btn-dark'
   });
 }
@@ -3544,7 +3606,6 @@ function renderEpilogueStep() {
       </div>
     `;
   } else {
-    // Avslutande fråga helt på ryska från kollegan
     body.innerHTML = `
       <div class="speech-bubble" style="border-color:var(--emerald); box-shadow:4px 4px 0 var(--emerald);">
         <div style="font-size:0.72rem; font-weight:800; color:var(--emerald); margin-bottom:6px;">ДР. АЛЕКСЕЙ ВОЛКОВ (PÅ RYSKA)</div>
@@ -3696,7 +3757,7 @@ function renderCardsModal() {
       </div>
     </div>
     <div id="cards-fb" style="min-height:22px; font-weight:800; font-size:0.82rem; margin-top:8px;">
-      ${isVerified ? '<span style="color:#15803D;">ПРИНЯТО ✓</span>' : ''}
+      ${isVerified ? '<span style="color:#16A34A;">ПРИНЯТО ✓</span>' : ''}
     </div>
     <div style="display:flex; justify-content:space-between; gap:8px; margin-top:10px;">
       <button type="button" class="neo-btn" onclick="cardMatches={}; selectedCardIcon=null; renderCardsModal();">СБРОС ↺</button>
@@ -3730,12 +3791,139 @@ window.verifyCardSet = function() {
       if (VOCAB_DB[k] && !state.learnedVocab.includes(k)) state.learnedVocab.push(k);
     });
     saveState();
-    fb.style.color = '#15803D';
+    fb.style.color = '#16A34A';
     fb.textContent = 'ПРИНЯТО ✓';
   } else {
     SoundFX.fail();
-    fb.style.color = '#D92B2B';
+    fb.style.color = '#DC2626';
     fb.textContent = 'ОШИБКА ✕';
+  }
+};
+
+/* ============================================================================
+   14. AKTIV GLOSKÖ (MED DIREKT OMKÖNING VID FEL) & GRAMMATIKKLURINGAR
+   ============================================================================ */
+let currentTrainTab = 'vocab';
+let vocabDrill = null;
+let grammarSession = null;
+
+function openTrainModal(tab = 'vocab') {
+  switchTrainTab(tab);
+  openModal('train-modal');
+}
+
+window.switchTrainTab = function(tab) {
+  currentTrainTab = tab;
+  document.getElementById('tab-vocab-count').textContent = state.activeVocabQueue.length;
+  document.getElementById('tab-btn-vocab').className = tab === 'vocab' ? 'neo-btn btn-cadmium' : 'neo-btn';
+  document.getElementById('tab-btn-grammar').className = tab === 'grammar' ? 'neo-btn btn-cadmium' : 'neo-btn';
+
+  if (tab === 'vocab') startVocabDrill();
+  else renderGrammarList();
+};
+
+function startVocabDrill() {
+  const area = document.getElementById('train-content-area');
+  if (state.activeVocabQueue.length === 0) {
+    area.innerHTML = `
+      <div class="neo-box" style="padding:18px; text-align:center;">
+        <p style="font-weight:800;">Din aktiva gloskö är tom just nu!</p>
+        <p style="font-size:0.82rem; color:#444;">
+          Ord läggs här när du misslyckas med ett uppdrag i labyrinten (samt som bonusförstärkning). Träna grammatikkluringar nedan för att fylla på hjärtan när kön är tom:
+        </p>
+        <button type="button" class="neo-btn btn-cobalt" onclick="switchTrainTab('grammar')">
+          GRAMMATIKKLURINGAR (+♥) →
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  const batch = state.activeVocabQueue.slice(0, 3).map(item => ({ ...item }));
+  vocabDrill = { batch, index: 0 };
+  renderVocabDrillStep();
+}
+
+function renderVocabDrillStep() {
+  const area = document.getElementById('train-content-area');
+  const item = vocabDrill.batch[vocabDrill.index];
+  const entry = VOCAB_DB[item.key];
+  const options = buildCleanOptions(entry);
+
+  const badge = item.source === 'failed'
+    ? `<span class="tag" style="background:var(--vermilion); color:#FFF;">FRÅN MISSAT UPPDRAG</span>`
+    : item.source === 'requeued'
+      ? `<span class="tag" style="background:var(--vermilion); color:#FFF;">REPETERA IGEN ↺</span>`
+      : `<span class="tag" style="background:var(--cobalt); color:#FFF;">FÖRSTÄRKNING</span>`;
+
+  area.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      ${badge}
+      <span style="font-size:0.76rem; font-weight:800;">ORD ${vocabDrill.index + 1} AV ${vocabDrill.batch.length}</span>
+    </div>
+    <div class="neo-box" style="padding:16px; text-align:center; margin-bottom:12px;">
+      <div style="font-size:1.5rem; font-weight:800;">${entry.ru}</div>
+      <div style="font-size:0.78rem; color:#555;">[${entry.tr}]</div>
+    </div>
+    ${options.map(opt => `
+      <button type="button" class="quiz-option" onclick="answerVocabDrill(this, ${opt.sv === entry.sv})">
+        <span>${opt.sv}</span>
+        <span>→</span>
+      </button>
+    `).join('')}
+    <div id="vocab-drill-fb" style="min-height:22px; font-weight:800; font-size:0.8rem;"></div>
+  `;
+}
+
+window.answerVocabDrill = function(btn, isCorrect) {
+  const fb = document.getElementById('vocab-drill-fb');
+  const currentItem = vocabDrill.batch[vocabDrill.index];
+  const currentKey = currentItem.key;
+
+  if (isCorrect) {
+    SoundFX.success();
+    btn.classList.add('correct');
+    fb.style.color = '#16A34A';
+    fb.textContent = 'ПРИНЯТО ✓';
+
+    state.activeVocabQueue = state.activeVocabQueue.filter(q => q.key !== currentKey);
+    if (!state.learnedVocab.includes(currentKey)) state.learnedVocab.push(currentKey);
+    saveState();
+    document.getElementById('tab-vocab-count').textContent = state.activeVocabQueue.length;
+
+    setTimeout(() => {
+      vocabDrill.index++;
+      if (vocabDrill.index < vocabDrill.batch.length) renderVocabDrillStep();
+      else completeTrainReward('Glosomgång avklarad!');
+    }, 550);
+  } else {
+    SoundFX.fail();
+    btn.classList.add('wrong');
+    document.querySelectorAll('#train-content-area .quiz-option').forEach(b => b.disabled = true);
+
+    // Lägg tillbaka ordet sist i rundan så att det måste klaras innan omgången är godkänd
+    vocabDrill.batch.push({ key: currentKey, source: 'requeued' });
+    const qEntry = state.activeVocabQueue.find(q => q.key === currentKey);
+    if (qEntry) qEntry.source = 'failed';
+
+    state.hearts = Math.max(0, state.hearts - 1);
+    saveState();
+
+    fb.style.color = '#DC2626';
+    fb.textContent = 'ОШИБКА ✕ (-1 ♥) — Ordet läggs sist i rundan!';
+
+    if (state.hearts === 0) {
+      setTimeout(() => {
+        closeModal('train-modal');
+        handleZeroHearts();
+      }, 950);
+      return;
+    }
+
+    setTimeout(() => {
+      vocabDrill.index++;
+      renderVocabDrillStep();
+    }, 950);
   }
 };
 
@@ -3816,7 +4004,7 @@ window.answerGrammarChoice = function(btn, isCorrect) {
     SoundFX.fail();
     btn.classList.add('wrong');
     btn.disabled = true;
-    fb.style.color = '#E62E2D';
+    fb.style.color = '#DC2626';
     fb.textContent = '✗ Fel svar — försök igen!';
   }
 };
@@ -4012,6 +4200,36 @@ window.handleIntroSkip = function() {
   dismissIntro();
 };
 
+function populateCreatorJump() {
+  const sel = document.getElementById('creator-jump-select');
+  sel.innerHTML = Object.values(PUZZLES).map(p => {
+    const labName = p.lab === 1 ? 'Lab I' : p.lab === 2 ? 'Lab II' : 'Lab III';
+    return `<option value="${p.chamber}">${labName} • Kammare ${p.chamber} (${p.title})</option>`;
+  }).join('');
+}
+
+document.getElementById('btn-creator-jump').addEventListener('click', () => {
+  const targetCh = parseInt(document.getElementById('creator-jump-select').value, 10);
+  const lab = Math.ceil(targetCh / 9);
+  const localCh = ((targetCh - 1) % 9) + 1;
+
+  const coordsByLocal = {
+    1: { x: 2,  y: 3 },
+    2: { x: 8,  y: 3 },
+    3: { x: 14, y: 3 },
+    4: { x: 14, y: 9 },
+    5: { x: 8,  y: 9 },
+    6: { x: 2,  y: 9 },
+    7: { x: 2,  y: 15 },
+    8: { x: 8,  y: 15 },
+    9: { x: 14, y: 15 }
+  };
+
+  for (let i = 1; i < targetCh; i++) {
+    const dId = `G${i}`;
+    if (!state.unlockedDoors.includes(dId)) state.unlockedDoors.push(dId);
+  }
+
   state.currentLab = lab;
   const pos = coordsByLocal[localCh] || { x: 2, y: 3 };
   state.player = { x: pos.x, y: pos.y, dir: 'right' };
@@ -4077,7 +4295,7 @@ document.getElementById('btn-copy-save').addEventListener('click', () => {
   box.select();
   try {
     document.execCommand('copy');
-    document.getElementById('save-feedback').style.color = '#009955';
+    document.getElementById('save-feedback').style.color = '#16A34A';
     document.getElementById('save-feedback').textContent = '✓ Sparningskod kopierad till urklipp!';
   } catch (e) {
     document.getElementById('save-feedback').textContent = 'Markera och kopiera texten i rutan manuellt.';
@@ -4087,12 +4305,12 @@ document.getElementById('btn-copy-save').addEventListener('click', () => {
 document.getElementById('btn-load-save').addEventListener('click', () => {
   const code = document.getElementById('save-code-box').value;
   if (decodeSaveCode(code)) {
-    document.getElementById('save-feedback').style.color = '#009955';
+    document.getElementById('save-feedback').style.color = '#16A34A';
     document.getElementById('save-feedback').textContent = '✓ Sparat läge laddat!';
     updateActionPrompt();
     setTimeout(() => closeModal('save-modal'), 700);
   } else {
-    document.getElementById('save-feedback').style.color = '#E62E2D';
+    document.getElementById('save-feedback').style.color = '#DC2626';
     document.getElementById('save-feedback').textContent = '✗ Ogiltig sparningskod.';
   }
 });
