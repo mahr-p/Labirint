@@ -12,10 +12,10 @@
       --bg-paper: #F7F5EE;
       --bg-concrete: #E9E5D8;
       --ink: #111111;
-      --cobalt: #0044CC;
-      --vermilion: #E62E2D;
-      --cadmium: #F5B800;
-      --emerald: #009955;
+      --cobalt: #0047AB;
+      --vermilion: #D92B2B;
+      --cadmium: #F2B705;
+      --emerald: #15803D;
       --white: #FFFFFF;
       --border-w: 3px;
     }
@@ -32,10 +32,32 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       background-color: var(--bg-paper);
       color: var(--ink);
       font-family: 'JetBrains Mono', monospace;
       overflow: hidden;
+    }
+
+    body.pseudo-fullscreen #app {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 40;
+    }
+
+    body.pseudo-fullscreen #canvas-wrapper {
+      max-width: none;
+      max-height: none;
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+      box-shadow: none;
+    }
+
+    body.pseudo-fullscreen main#viewport {
+      padding: 0;
     }
 
     .pixel-font {
@@ -89,6 +111,7 @@
       flex-direction: column;
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       background-image:
         linear-gradient(to right, rgba(17,17,17,0.05) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(17,17,17,0.05) 1px, transparent 1px);
@@ -804,6 +827,10 @@
           <span>SPARA / KOD</span>
         </button>
 
+        <button type="button" id="btn-fullscreen" class="neo-btn btn-dark">
+          <span>⛶ HELSKÄRM</span>
+        </button>
+
         <button type="button" id="btn-creator-mode" class="neo-btn">
           <span>TESTLÄGE: AV</span>
         </button>
@@ -874,8 +901,38 @@
       <div class="modal-header">
         <div>
           <span id="puzzle-sector-tag" class="tag" style="background:var(--cobalt); color:var(--white);">LABYRINT I</span>
-          <h2 id="puzzle-title" class="pixel-font" style="font-size:0.84rem; margin:8px 0 0 0;">TERMINAL</h2>
+          <h2 id="puzzle-title" class="pixel-font" style="font-size:0.84rem; margin:8px 0 0 0;">ТЕРМИНАЛ</h2>
         </div>
+        <button type="button" class="neo-btn" onclick="closeModal('puzzle-modal')">ЗАКРЫТЬ ✕</button>
+      </div>
+
+      <div id="puzzle-calibration-box" style="display:none;"></div>
+
+      <div id="puzzle-russian-text" class="russian-prompt-box"></div>
+
+      <div id="puzzle-interactive-area"></div>
+
+      <div id="puzzle-feedback" style="min-height:24px; font-weight:800; font-size:0.86rem; margin-top:10px;"></div>
+
+      <div id="puzzle-creator-hint" class="creator-debug-bar" style="display:none;"></div>
+
+      <div id="puzzle-footer-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top:2px solid var(--ink); padding-top:12px; margin-top:12px;">
+        <button type="button" id="puzzle-clear-btn" class="neo-btn">СБРОС ↺</button>
+        <button type="button" id="puzzle-submit-btn" class="neo-btn btn-emerald">ПРОВЕРИТЬ ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: TRÄNA GLOSOR & GRAMMATIK (+1 ♥) -->
+  <div id="train-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="tag" style="background:var(--emerald); color:var(--white);">ÅTERHÄMTNING</span>
+          <h2 class="pixel-font" style="font-size:0.84rem; margin:8px 0 0 0;">TRÄNA &amp; VINN LIV (+♥)</h2>
+        </div>
+        <button type="button" class="neo-btn" onclick="closeModal('train-modal')">ЗАКРЫТЬ ✕</button>
+      </div>
         <button type="button" class="neo-btn" onclick="closeModal('puzzle-modal')">STÄNG</button>
       </div>
 
@@ -931,7 +988,21 @@
           <span class="tag" style="background:var(--cobalt); color:var(--white);">EGEN REPETITION</span>
           <h2 class="pixel-font" style="font-size:0.84rem; margin:8px 0 0 0;">INLÄRDA GLOSOR</h2>
         </div>
-        <button type="button" class="neo-btn" onclick="closeModal('learned-modal')">STÄNG</button>
+        <button type="button" class="neo-btn" onclick="closeModal('learned-modal')">ЗАКРЫТЬ ✕</button>
+      </div>
+      <div id="learned-content-area"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: SPARA & LADDA SPELKOD -->
+  <div id="save-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:540px;">
+      <div class="modal-header">
+        <div>
+          <span class="tag" style="background:var(--cadmium);">SPARA FRAMSTEG</span>
+          <h2 class="pixel-font" style="font-size:0.84rem; margin:8px 0 0 0;">SPARA / LADDA KOD</h2>
+        </div>
+        <button type="button" class="neo-btn" onclick="closeModal('save-modal')">ЗАКРЫТЬ ✕</button>
       </div>
       <div id="learned-content-area"></div>
     </div>
@@ -1019,6 +1090,7 @@ const SoundFX = (() => {
   }
 
   return {
+    unlock() { ensureCtx(); },
     toggleMute() { muted = !muted; return muted; },
     step() { tone(175, 'triangle', 0.04, 0, 0.04); },
     bump() { tone(92, 'sawtooth', 0.07, 0, 0.05); },
@@ -1253,80 +1325,80 @@ const GRAMMAR_LESSONS = [
 const WALL_POSTERS = {
   // Labyrint I
   wp1: {
-    title: 'PLANSCH // VISUELL REFERENS 01',
+    title: 'VÄGGPLANSCH // 01',
     cards: [
-      { icon: 'wave_blue', ru: 'СИНЕЕ МОРЕ', hint: 'Ett vidsträckt hav i klar primärfärg.' },
-      { icon: 'clock_round', ru: 'КРУГЛОЕ ВРЕМЯ', hint: 'En geometrisk urtavla på väggen.' }
+      { icon: 'wave_blue', ru: 'СИНЕЕ МОРЕ', hint: 'Bilden föreställer ett vidsträckt, blått hav. Under motivet står det СИНЕЕ МОРЕ.' },
+      { icon: 'clock_round', ru: 'КРУГЛОЕ ВРЕМЯ', hint: 'En helt rund urtavla med två visare. Texten under lyder КРУГЛОЕ ВРЕМЯ.' }
     ],
-    note: 'Ordstammarna син- och круг- återkommer i flera kombinationer.'
+    note: 'Ordstammarna син- (blå) och круг- (rund/cirkel) verkar återkomma i flera instruktioner.'
   },
   wp2: {
-    title: 'PLANSCH // RÖRELSESIGNALER',
+    title: 'VÄGGPLANSCH // 02',
     cards: [
-      { icon: 'walk_go', ru: 'ИДИ / БЫСТРО', hint: 'Grön signal för rörelse (gå / snabbt).' },
-      { icon: 'hand_stop', ru: 'СТОЙ!', hint: 'Röd stoppsignal (stanna!).' }
+      { icon: 'walk_go', ru: 'ИДИ / БЫСТРО', hint: 'Gröna pilar som pekar framåt i enkel och dubbel takt.' },
+      { icon: 'hand_stop', ru: 'СТОЙ!', hint: 'En knallröd stoppsymbol med en vit kvadrat i mitten.' }
     ],
-    note: 'Följ skärmens kommando exakt för varje steg i laserkorridoren.'
+    note: 'På nästa terminal måste jag följa skärmens kommandon steg för steg utan att röra mig vid rött.'
   },
   wp3: {
-    title: 'PLANSCH // FÄRGER & NEGATION',
+    title: 'VÄGGPLANSCH // 03',
     cards: [
-      { icon: 'cross_red', ru: 'КРАСНЫЙ КРЕСТ', hint: 'Symbol i starkt vermilionrött.' },
-      { icon: 'star_yellow', ru: 'ЖЁЛТАЯ ЗВЕЗДА', hint: 'Femuddig stjärna i kadmiumgult.' },
-      { icon: 'ban_sign', ru: 'НЕ = ✗', hint: 'Vänder betydelsen av efterföljande ord.' }
+      { icon: 'cross_red', ru: 'КРАСНЫЙ КРЕСТ', hint: 'Ett kors målat i starkt rött. Under står det КРАСНЫЙ КРЕСТ.' },
+      { icon: 'star_yellow', ru: 'ЖЁЛТАЯ ЗВЕЗДА', hint: 'En klar gul stjärna. Under står det ЖЁЛТАЯ ЗВЕЗДА.' },
+      { icon: 'ban_sign', ru: 'НЕ = ✗', hint: 'Ett rött överkryssningstecken bredvid ordet НЕ.' }
     ],
-    note: 'НЕ СИНИЙ = allt utom blått.'
+    note: 'НЕ måste betyda "inte" — det vänder på betydelsen av ordet som kommer efter.'
   },
   wp4: {
-    title: 'PLANSCH // MASSA & POSITION',
+    title: 'VÄGGPLANSCH // 04',
     cards: [
-      { icon: 'scale_heavy', ru: 'ТЯЖЕЛЕЕ (>) / ЛЕГЧЕ (<)', hint: 'Viktjämförelse mellan vänster och höger skål.' },
-      { icon: 'pos_between', ru: 'СЛЕВА ОТ ← | МЕЖДУ | → СПРАВА ОТ', hint: 'Rumsliga relationer mellan uttag.' }
+      { icon: 'scale_heavy', ru: 'ТЯЖЕЛЕЕ (>) / ЛЕГЧЕ (<)', hint: 'En vågbalk som lutar åt ena sidan med matematiska tecken bredvid.' },
+      { icon: 'pos_between', ru: 'СЛЕВА ОТ ← | МЕЖДУ | → СПРАВА ОТ', hint: 'Tre block på rad där mittenblocket och sidopilarna är markerade.' }
     ],
-    note: 'ЖЕЛЕЗО (5 kg) > КАМЕНЬ (3 kg) > ПЁРЫШКО (1 kg).'
+    note: 'Viktordning på lodet: ЖЕЛЕЗО (5 kg) > КАМЕНЬ (3 kg) > ПЁРЫШКО (1 kg).'
   },
 
   // Labyrint II
   wp5: {
-    title: 'PLANSCH // DYGN & TID',
+    title: 'VÄGGPLANSCH // 05',
     cards: [
-      { icon: 'sun_morning', ru: 'УТРО (07:00) • ДЕНЬ (13:00)', hint: 'Dagens ljusa timmar.' },
-      { icon: 'moon_night', ru: 'ВЕЧЕР (19:00) • НОЧЬ (02:00)', hint: 'Kvällens och nattens timmar.' }
+      { icon: 'sun_morning', ru: 'УТРО (07:00) • ДЕНЬ (13:00)', hint: 'En gul sol och två klockslag från första halvan av dygnet.' },
+      { icon: 'moon_night', ru: 'ВЕЧЕР (19:00) • НОЧЬ (02:00)', hint: 'En halvmåne och två sena klockslag.' }
     ],
-    note: 'РАНО = tidigt | ПОЗДНО = sent.'
+    note: 'РАНО verkar betyda tidigt och ПОЗДНО sent.'
   },
   wp6: {
-    title: 'PLANSCH // ORDNING & SIFFROR',
+    title: 'VÄGGPLANSCH // 06',
     cards: [
-      { icon: 'num_odd', ru: 'НЕЧЁТНОЕ: 1, 3, 5, 7, 9', hint: 'Tal som inte går att dela jämnt med två.' },
-      { icon: 'num_even', ru: 'ЧЁТНОЕ: 2, 4, 6, 8', hint: 'Tal som går att dela jämnt med två.' }
+      { icon: 'num_odd', ru: 'НЕЧЁТНОЕ: 1, 3, 5, 7, 9', hint: 'En ruta med enbart udda siffror uppradade.' },
+      { icon: 'num_even', ru: 'ЧЁТНОЕ: 2, 4, 6, 8', hint: 'En ruta med enbart jämna siffror uppradade.' }
     ],
-    note: 'ПЕРВЫЙ = första | ПОСЛЕДНИЙ = sista | БОЛЬШЕ = större än.'
+    note: 'ПЕРВЫЙ = första, ПОСЛЕДНИЙ = sista, БОЛЬШЕ = större än.'
   },
   wp7: {
-    title: 'PLANSCH // TIDSORDNING',
+    title: 'VÄGGPLANSCH // 07',
     cards: [
-      { icon: 'pos_between', ru: 'ВЧЕРА → СЕЙЧАС → ЗАВТРА', hint: 'Igår → Nu → Imorgon.' }
+      { icon: 'pos_between', ru: 'ВЧЕРА → СЕЙЧАС → ЗАВТРА', hint: 'Tre tidrutor kopplade med pilar från vänster till höger (igår → nu → imorgon).' }
     ],
-    note: 'ДО = före | ПОСЛЕ = efter.'
+    note: 'ДО = före och ПОСЛЕ = efter.'
   },
 
   // Labyrint III
   wp8: {
-    title: 'PLANSCH // AKUSTISKA SIGNALER',
+    title: 'VÄGGPLANSCH // 08',
     cards: [
-      { icon: 'wave_sound', ru: 'ГРОМКО / ТИХО', hint: 'Hög ljudstyrka / Låg ljudstyrka.' },
-      { icon: 'pitch_high', ru: 'ВЫСОКО / НИЗКО', hint: 'Ljus frekvens / Mörk frekvens.' }
+      { icon: 'wave_sound', ru: 'ГРОМКО / ТИХО', hint: 'Ljudstaplar som går från maxhöjd till nästan noll.' },
+      { icon: 'pitch_high', ru: 'ВЫСОКО / НИЗКО', hint: 'En tät, spetsig vågform bredvid en låg, utdragen våg.' }
     ],
-    note: 'БЫСТРО = snabb puls | МЕДЛЕННО = långsam puls.'
+    note: 'Det handlar om ljudstyrka (högt/tyst) och tonhöjd (ljust/mörkt).'
   },
   wp9: {
-    title: 'PLANSCH // TILLSTÅND & RIKTNING',
+    title: 'VÄGGPLANSCH // 09',
     cards: [
-      { icon: 'truth_check', ru: 'ПРАВДА (1) / ЛОЖЬ (0)', hint: 'Sant / Falskt.' },
-      { icon: 'arrow_fwd', ru: 'ВПЕРЁД ↑ | НАЛЕВО ← | НАПРАВО →', hint: 'Riktningar över rutnätet.' }
+      { icon: 'truth_check', ru: 'ПРАВДА (1) / ЛОЖЬ (0)', hint: 'En grön bock bredvid ettan och ett kryss vid nollan.' },
+      { icon: 'arrow_fwd', ru: 'ВПЕРЁД ↑ | НАЛЕВО ← | НАПРАВО →', hint: 'Tre riktningspilar ritade på ett rutnät.' }
     ],
-    note: 'ПАМЯТЬ = minne | СТРАХ = rädsla | СВОБОДА = frihet.'
+    note: 'ПАМЯТЬ = minne, СТРАХ = rädsla, СВОБОДА = frihet.'
   }
 };
 
@@ -1416,127 +1488,127 @@ const PUZZLES = {
   /* ---------------- LABYRINT I: Grundkalibrering (Rum 1–9) ---------------- */
   p1: {
     id: 'p1', lab: 1, chamber: 1,
-    title: 'TERMINAL 01 // SORTERINGSLÅDA',
+    title: 'ТЕРМИНАЛ 01 // КОРОБКА',
     type: 'box',
     russian: 'ПОЛОЖИ СИНИЙ КРУГ В КОРОБКУ.',
     swedishCheat: 'Lägg den blå cirkeln i lådan (1 blå cirkel).',
     calibration: ['СИНИЙ = blå', 'КРУГ = cirkel'],
     vocabKeys: ['положи', 'синий', 'круг', 'коробку'],
     items: [
-      { id: 'blue_circle', shape: 'circle', color: '#0044CC', label: '01' },
-      { id: 'red_square', shape: 'square', color: '#E62E2D', label: '02' },
-      { id: 'yellow_circle', shape: 'circle', color: '#F5B800', label: '03' },
-      { id: 'blue_square', shape: 'square', color: '#0044CC', label: '04' }
+      { id: 'blue_circle', shape: 'circle', color: '#0047AB', label: '01' },
+      { id: 'red_square', shape: 'square', color: '#D92B2B', label: '02' },
+      { id: 'yellow_circle', shape: 'circle', color: '#F2B705', label: '03' },
+      { id: 'blue_square', shape: 'square', color: '#0047AB', label: '04' }
     ],
     validate: (sel) => sel.length === 1 && sel[0] === 'blue_circle',
-    successMsg: 'Porten låses upp! Blå cirkel registrerad.'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p2: {
     id: 'p2', lab: 1, chamber: 2,
-    title: 'TERMINAL 02 // RÖRELSESENSOR',
+    title: 'ТЕРМИНАЛ 02 // СЕНСОР',
     type: 'corridor',
-    russian: 'ИДИ = 1 РУТА  |  БЫСТРО = 2 РУТЫ  |  СТОЙ = VÄNTA',
-    swedishCheat: 'Följ kommandona: ИДИ (Steg 1) → СТОЙ (Vänta) → БЫСТРО (Spring 2) → СТОЙ (Vänta) → ИДИ (Steg 1).',
-    calibration: ['ИДИ = gå (1 ruta)', 'БЫСТРО = snabbt (2 rutor)', 'СТОЙ = stanna'],
+    russian: 'ИДИ = 1  |  БЫСТРО = 2  |  СТОЙ = 0',
+    swedishCheat: 'Följ kommandona: ИДИ (1) → СТОЙ (0) → БЫСТРО (2) → СТОЙ (0) → ИДИ (1).',
+    calibration: ['ИДИ = gå (1)', 'БЫСТРО = snabbt (2)', 'СТОЙ = stanna (0)'],
     vocabKeys: ['иди', 'быстро', 'стой'],
     sequence: ['ИДИ', 'СТОЙ', 'БЫСТРО', 'СТОЙ', 'ИДИ'],
-    successMsg: 'Laserkorridoren passerad!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p3: {
     id: 'p3', lab: 1, chamber: 3,
-    title: 'TERMINAL 03 // ENKELT GLOSTEST',
+    title: 'ТЕРМИНАЛ 03 // СЛОВАРЬ',
     type: 'vocab_test',
-    russian: 'Översätt de tre ryska orden nedan för att låsa upp porten.',
+    russian: 'ПЕРЕВОД: 3 СЛОВА',
     swedishCheat: 'красный = röd | жёлтый = gul | зелёный = grön',
     calibration: ['красный = röd', 'жёлтый = gul', 'зелёный = grön'],
     vocabKeys: ['красный', 'жёлтый', 'зелёный'],
     words: ['красный', 'жёлтый', 'зелёный'],
-    successMsg: 'Glostestet godkänt!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p4: {
     id: 'p4', lab: 1, chamber: 4,
-    title: 'TERMINAL 04 // STÄMPELKONTROLL',
+    title: 'ТЕРМИНАЛ 04 // КОНТРОЛЬ',
     type: 'stamp',
     russian: 'ПРАВИЛО: ТОЛЬКО КРАСНЫЙ ИЛИ ЖЁЛТЫЙ.',
-    swedishCheat: 'Godkänn (ДА) röd och gul, avvisa (НЕТ) blå.',
+    swedishCheat: 'Godkänn (✓ ДА) röd och gul, avvisa (✗ НЕТ) blå.',
     calibration: ['ТОЛЬКО = endast', 'КРАСНЫЙ ИЛИ ЖЁЛТЫЙ = röd eller gul'],
     vocabKeys: ['только', 'красный', 'или', 'жёлтый'],
     cases: [
-      { color: '#E62E2D', colorName: 'Röd', shape: 'circle', count: 1, valid: true },
-      { color: '#0044CC', colorName: 'Blå', shape: 'square', count: 2, valid: false },
-      { color: '#F5B800', colorName: 'Gul', shape: 'triangle', count: 1, valid: true }
+      { color: '#D92B2B', colorName: 'Röd', shape: 'circle', count: 1, valid: true },
+      { color: '#0047AB', colorName: 'Blå', shape: 'square', count: 2, valid: false },
+      { color: '#F2B705', colorName: 'Gul', shape: 'triangle', count: 1, valid: true }
     ],
-    successMsg: 'Stämpelkontrollen godkänd!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p5: {
     id: 'p5', lab: 1, chamber: 5,
-    title: 'TERMINAL 05 // PLURALSORTERING',
+    title: 'ТЕРМИНАЛ 05 // КОРОБКА',
     type: 'box',
     russian: 'ВЫБЕРИ ВСЕ КРАСНЫЕ КВАДРАТЫ.',
     swedishCheat: 'Välj alla 3 röda kvadrater.',
     calibration: ['ВЫБЕРИ ВСЕ = välj alla', 'КРАСНЫЕ КВАДРАТЫ = röda kvadrater'],
     vocabKeys: ['выбери', 'все', 'красные', 'квадраты'],
     items: [
-      { id: 'rq1', shape: 'square', color: '#E62E2D', label: '01' },
-      { id: 'bs1', shape: 'square', color: '#0044CC', label: '02' },
-      { id: 'rq2', shape: 'square', color: '#E62E2D', label: '03' },
-      { id: 'rc1', shape: 'circle', color: '#E62E2D', label: '04' },
-      { id: 'rq3', shape: 'square', color: '#E62E2D', label: '05' }
+      { id: 'rq1', shape: 'square', color: '#D92B2B', label: '01' },
+      { id: 'bs1', shape: 'square', color: '#0047AB', label: '02' },
+      { id: 'rq2', shape: 'square', color: '#D92B2B', label: '03' },
+      { id: 'rc1', shape: 'circle', color: '#D92B2B', label: '04' },
+      { id: 'rq3', shape: 'square', color: '#D92B2B', label: '05' }
     ],
     validate: (sel) => sel.length === 3 && ['rq1', 'rq2', 'rq3'].every(x => sel.includes(x)),
-    successMsg: 'Samtliga röda kvadrater valda!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p6: {
     id: 'p6', lab: 1, chamber: 6,
-    title: 'TERMINAL 06 // ENKELT GLOSTEST',
+    title: 'ТЕРМИНАЛ 06 // СЛОВАРЬ',
     type: 'vocab_test',
-    russian: 'Översätt de tre ryska orden nedan.',
+    russian: 'ПЕРЕВОД: 3 СЛОВА',
     swedishCheat: 'между = mellan | слева от = till vänster om | справа от = till höger om',
     calibration: ['между = mellan', 'слева от = till vänster om', 'справа от = till höger om'],
     vocabKeys: ['между', 'слева от', 'справа от'],
     words: ['между', 'слева от', 'справа от'],
-    successMsg: 'Glostestet godkänt!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p7: {
     id: 'p7', lab: 1, chamber: 7,
-    title: 'TERMINAL 07 // KABELDRAGNING',
+    title: 'ТЕРМИНАЛ 07 // КАБЕЛИ',
     type: 'wires',
     russian: 'СИНИЙ МЕЖДУ КРАСНЫМ И ЖЁЛТЫМ. НЕ ЗЕЛЁНЫЙ В [1].',
     swedishCheat: '[1]: Röd, [2]: Blå, [3]: Gul, [4]: Grön.',
     calibration: ['Blå mellan Röd och Gul → Röd i [1], Blå i [2], Gul i [3], Grön i [4]'],
     vocabKeys: ['синий', 'между', 'красным', 'жёлтым', 'не', 'зелёный'],
     solution: { 1: 'red', 2: 'blue', 3: 'yellow', 4: 'green' },
-    successMsg: 'Kabelmatrisen synkroniserad!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p8: {
     id: 'p8', lab: 1, chamber: 8,
-    title: 'TERMINAL 08 // BALANSVÅG',
+    title: 'ТЕРМИНАЛ 08 // ВЕСЫ',
     type: 'scale',
     russian: 'ЛЕВАЯ ЧАША ТЯЖЕЛЕЕ ПРАВОЙ, НО ЛЕГЧЕ ДВУХ ЖЕЛЕЗНЫХ.',
     swedishCheat: 'Vänster skål måste väga mer än 3 kg men mindre än 10 kg (t.ex. lägg ЖЕЛЕЗО 5 kg).',
     calibration: ['ТЯЖЕЛЕЕ = tyngre (> 3 kg)', 'ЛЕГЧЕ = lättare (< 10 kg)'],
     vocabKeys: ['тяжелее', 'легче', 'железо', 'камень', 'пёрышко'],
     rightWeight: 3,
-    rightLabel: 'КАМЕНЬ (3 kg)',
+    rightLabel: 'КАМЕНЬ (3)',
     validate: (total) => total > 3 && total < 10,
-    successMsg: 'Vågen är balanserad!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p9: {
     id: 'p9', lab: 1, chamber: 9,
-    title: 'TERMINAL 09 // ENKELT GLOSTEST',
+    title: 'ТЕРМИНАЛ 09 // СЛОВАРЬ',
     type: 'vocab_test',
-    russian: 'Översätt de tre orden för att öppna slussen till Labyrint II.',
+    russian: 'ПЕРЕВОД: 3 СЛОВА',
     swedishCheat: 'только = endast | или = eller | не = inte',
     calibration: ['только = endast', 'или = eller', 'не = inte'],
     vocabKeys: ['только', 'или', 'не'],
     words: ['только', 'или', 'не'],
-    successMsg: 'Slussen till Labyrint II öppnas!'
+    successMsg: 'ПРИНЯТО ✓'
   },
 
   /* ---------------- LABYRINT II: Säkerhetsprotokoll (Rum 10–18) ---------------- */
   p10: {
     id: 'p10', lab: 2, chamber: 10,
-    title: 'TERMINAL 10 // KLOCK- & SKIFTPANEL',
+    title: 'ТЕРМИНАЛ 10 // ВРЕМЯ',
     type: 'clock',
     russian: 'ВЫБЕРИ: УТРО ИЛИ НОЧЬ? СЕЙЧАС 02:00 — ЭТО...',
     swedishCheat: 'Klockan är 02:00 → Välj НОЧЬ (natt).',
@@ -1549,35 +1621,35 @@ const PUZZLES = {
       { id: 'night', ru: 'НОЧЬ', sub: '02:00' }
     ],
     correctId: 'night',
-    successMsg: 'Skiftpanel synkroniserad med nattprotokollet!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p11: {
     id: 'p11', lab: 2, chamber: 11,
-    title: 'TERMINAL 11 // SIFFERKODLÅS',
+    title: 'ТЕРМИНАЛ 11 // КОД',
     type: 'keypad',
-    russian: 'КОД (3 СИФФРОР): ПЕРВАЯ = 2. ВТОРАЯ = НЕЧЁТНОЕ БОЛЬШЕ ПЯТИ. ТРЕТЬЯ = ПОСЛЕДНЯЯ В РЯДУ (9).',
+    russian: 'КОД (3): ПЕРВАЯ = 2. ВТОРАЯ = НЕЧЁТНОЕ БОЛЬШЕ ПЯТИ. ТРЕТЬЯ = ПОСЛЕДНЯЯ (9).',
     swedishCheat: 'Första: 2 | Andra: udda > 5 (7 eller 9) | Tredje: 9 → t.ex. 279.',
     calibration: ['НЕЧЁТНОЕ = udda (7 eller 9)', 'БОЛЬШЕ ПЯТИ = större än 5'],
     vocabKeys: ['первый', 'нечётное', 'больше', 'последний'],
     validateCode: (code) => code.length === 3 && code[0] === '2' && ['7', '9'].includes(code[1]) && code[2] === '9',
-    successMsg: 'Sifferkodlåset godkänt!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p12: {
     id: 'p12', lab: 2, chamber: 12,
-    title: 'TERMINAL 12 // ENKELT GLOSTEST',
+    title: 'ТЕРМИНАЛ 12 // СЛОВАРЬ',
     type: 'vocab_test',
-    russian: 'Översätt tidsorden nedan.',
+    russian: 'ПЕРЕВОД: 3 СЛОВА',
     swedishCheat: 'утро = morgon | вечер = kväll | ночь = natt',
     calibration: ['утро = morgon', 'вечер = kväll', 'ночь = natt'],
     vocabKeys: ['утро', 'вечер', 'ночь'],
     words: ['утро', 'вечер', 'ночь'],
-    successMsg: 'Glostestet godkänt!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p13: {
     id: 'p13', lab: 2, chamber: 13,
-    title: 'TERMINAL 13 // KRONOLOGISK TIDSLINJE',
+    title: 'ТЕРМИНАЛ 13 // ПОРЯДОК',
     type: 'timeline',
-    russian: 'РАССТАВЬ ПО ПОРЯДКУ: ВЧЕРА → СЕЙЧАС → ЗАВТРА.',
+    russian: 'ПОРЯДОК: ВЧЕРА → СЕЙЧАС → ЗАВТРА.',
     swedishCheat: 'Plats 1: ВЧЕРА (igår) | Plats 2: СЕЙЧАС (nu) | Plats 3: ЗАВТРА (imorgon).',
     calibration: ['ВЧЕРА = igår', 'СЕЙЧАС = nu', 'ЗАВТРА = imorgon'],
     vocabKeys: ['вчера', 'сейчас', 'завтра'],
@@ -1587,14 +1659,14 @@ const PUZZLES = {
       { id: 'now', ru: 'СЕЙЧАС' }
     ],
     solution: ['yesterday', 'now', 'tomorrow'],
-    successMsg: 'Tidslinjen verifierad!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p14: {
     id: 'p14', lab: 2, chamber: 14,
-    title: 'TERMINAL 14 // SKIFTPANEL II',
+    title: 'ТЕРМИНАЛ 14 // ВРЕМЯ',
     type: 'clock',
-    russian: 'НЕ УТРО И НЕ ВЕЧЕР. ВРЕМЯ ОБЕДА (13:00).',
-    swedishCheat: 'Inte morgon och inte kväll, lunchtid (13:00) → ДЕНЬ.',
+    russian: 'НЕ УТРО И НЕ ВЕЧЕР. СЕЙЧАС 13:00.',
+    swedishCheat: 'Inte morgon och inte kväll, klockan 13:00 → ДЕНЬ.',
     calibration: ['УТРО = morgon', 'ДЕНЬ = dag (13:00)', 'ВЕЧЕР = kväll'],
     vocabKeys: ['утро', 'день', 'вечер', 'не'],
     options: [
@@ -1604,33 +1676,33 @@ const PUZZLES = {
       { id: 'night', ru: 'НОЧЬ', sub: '02:00' }
     ],
     correctId: 'day',
-    successMsg: 'Dagskift bekräftat!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p15: {
     id: 'p15', lab: 2, chamber: 15,
-    title: 'TERMINAL 15 // ENKELT GLOSTEST',
+    title: 'ТЕРМИНАЛ 15 // СЛОВАРЬ',
     type: 'vocab_test',
-    russian: 'Översätt de tre ryska orden.',
+    russian: 'ПЕРЕВОД: 3 СЛОВА',
     swedishCheat: 'рано = tidigt | поздно = sent | после = efter',
     calibration: ['рано = tidigt', 'поздно = sent', 'после = efter'],
     vocabKeys: ['рано', 'поздно', 'после'],
     words: ['рано', 'поздно', 'после'],
-    successMsg: 'Glostestet godkänt!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p16: {
     id: 'p16', lab: 2, chamber: 16,
-    title: 'TERMINAL 16 // SIFFERKODLÅS II',
+    title: 'ТЕРМИНАЛ 16 // КОД',
     type: 'keypad',
-    russian: 'КОД (3 СИФФРОР): ВСЕ ЧЁТНЫЕ. ПЕРВАЯ = 8. ВТОРАЯ МЕНЬШЕ ПЯТИ. ТРЕТЬЯ = 6.',
+    russian: 'КОД (3): ВСЕ ЧЁТНЫЕ. ПЕРВАЯ = 8. ВТОРАЯ МЕНЬШЕ ПЯТИ. ТРЕТЬЯ = 6.',
     swedishCheat: 'Första: 8 | Andra: jämnt < 5 (2 eller 4) | Tredje: 6 → t.ex. 846.',
     calibration: ['ЧЁТНЫЕ = jämna tal (2, 4, 6, 8)', 'МЕНЬШЕ ПЯТИ = mindre än 5 (2 eller 4)'],
     vocabKeys: ['чётное', 'меньше', 'первый', 'второй', 'третий'],
     validateCode: (code) => code.length === 3 && code[0] === '8' && ['2', '4'].includes(code[1]) && code[2] === '6',
-    successMsg: 'Säkerhetskod 16 upplåst!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p17: {
     id: 'p17', lab: 2, chamber: 17,
-    title: 'TERMINAL 17 // TIDSLINJE II',
+    title: 'ТЕРМИНАЛ 17 // ПОРЯДОК',
     type: 'timeline',
     russian: 'ПОРЯДОК ДОСТУПА: ДО → СЕЙЧАС → ПОСЛЕ.',
     swedishCheat: 'Plats 1: ДО (före) | Plats 2: СЕЙЧАС (nu) | Plats 3: ПОСЛЕ (efter).',
@@ -1642,121 +1714,121 @@ const PUZZLES = {
       { id: 'now', ru: 'СЕЙЧАС' }
     ],
     solution: ['before', 'now', 'after'],
-    successMsg: 'Tillträdesordningen bekräftad!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p18: {
     id: 'p18', lab: 2, chamber: 18,
-    title: 'TERMINAL 18 // ENKELT GLOSTEST',
+    title: 'ТЕРМИНАЛ 18 // СЛОВАРЬ',
     type: 'vocab_test',
-    russian: 'Översätt de tre orden för att öppna slussen till Labyrint III.',
+    russian: 'ПЕРЕВОД: 3 СЛОВА',
     swedishCheat: 'открыто = öppet | закрыто = stängt | первый = första',
     calibration: ['открыто = öppet', 'закрыто = stängt', 'первый = första'],
     vocabKeys: ['открыто', 'закрыто', 'первый'],
     words: ['открыто', 'закрыто', 'первый'],
-    successMsg: 'Slussen till Labyrint III öppnas!'
+    successMsg: 'ПРИНЯТО ✓'
   },
 
   /* ---------------- LABYRINT III: Kognitivt Slutprov (Rum 19–27) ---------------- */
   p19: {
     id: 'p19', lab: 3, chamber: 19,
-    title: 'TERMINAL 19 // LJUD- & FREKVENSANALYS',
+    title: 'ТЕРМИНАЛ 19 // ЗВУК',
     type: 'audio',
-    russian: 'ВЫКЛЮЧИ КАНАЛ, КОТОРЫЙ ИГРАЕТ ОЧЕНЬ ГРОМКО.',
-    swedishCheat: 'Lyssna/se mätarna och stäng av kanalen som är ГРОМКО (högt — Kanal B).',
+    russian: 'ВЫКЛЮЧИ КАНАЛ: ГРОМКО.',
+    swedishCheat: 'Stäng av kanalen som är ГРОМКО (högt — Kanal B).',
     calibration: ['ГРОМКО = högt (högst staplar / starkast ljud)'],
     vocabKeys: ['громко', 'тихо', 'слушать'],
     channels: [
-      { id: 'A', name: 'KANAL A', profile: 'quiet', bars: [2, 3, 2, 2] },
-      { id: 'B', name: 'KANAL B', profile: 'loud', bars: [10, 10, 9, 10] },
-      { id: 'C', name: 'KANAL C', profile: 'slow', bars: [5, 4, 5, 4] }
+      { id: 'A', name: 'КАНАЛ A', profile: 'quiet', bars: [2, 3, 2, 2] },
+      { id: 'B', name: 'КАНАЛ B', profile: 'loud', bars: [10, 10, 9, 10] },
+      { id: 'C', name: 'КАНАЛ C', profile: 'slow', bars: [5, 4, 5, 4] }
     ],
     targetChannel: 'B',
-    successMsg: 'Den högljudda signalen är dämpad!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p20: {
     id: 'p20', lab: 3, chamber: 20,
-    title: 'TERMINAL 20 // SANNINGS- & MINNESMATRIS',
+    title: 'ТЕРМИНАЛ 20 // МАТРИЦА',
     type: 'matrix',
-    russian: 'ВКЛЮЧИ: ПРАВДА И ПАМЯТЬ. ВЫКЛЮЧИ: ЛОЖЬ.',
-    swedishCheat: 'Slå PÅ ПРАВДА (sanning) och ПАМЯТЬ (minne), slå AV ЛОЖЬ (lögn).',
-    calibration: ['ПРАВДА = sanning (PÅ)', 'ПАМЯТЬ = minne (PÅ)', 'ЛОЖЬ = lögn (AV)'],
+    russian: 'ВКЛЮЧИ (1): ПРАВДА И ПАМЯТЬ. ВЫКЛЮЧИ (0): ЛОЖЬ.',
+    swedishCheat: 'Slå PÅ (1) ПРАВДА (sanning) och ПАМЯТЬ (minne), slå AV (0) ЛОЖЬ (lögn).',
+    calibration: ['ПРАВДА = sanning (1)', 'ПАМЯТЬ = minne (1)', 'ЛОЖЬ = lögn (0)'],
     vocabKeys: ['правда', 'память', 'ложь'],
     switches: [
       { id: 'truth', ru: 'ПРАВДА', target: true },
       { id: 'lie', ru: 'ЛОЖЬ', target: false },
       { id: 'memory', ru: 'ПАМЯТЬ', target: true }
     ],
-    successMsg: 'Kognitiv matris kalibrerad!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p21: {
     id: 'p21', lab: 3, chamber: 21,
-    title: 'TERMINAL 21 // ENKELT GLOSTEST',
+    title: 'ТЕРМИНАЛ 21 // СЛОВАРЬ',
     type: 'vocab_test',
-    russian: 'Översätt de tre ryska orden nedan.',
+    russian: 'ПЕРЕВОД: 3 СЛОВА',
     swedishCheat: 'помнить = minnas | забыть = glömma | ошибка = misstag',
     calibration: ['помнить = minnas', 'забыть = glömma', 'ошибка = misstag'],
     vocabKeys: ['помнить', 'забыть', 'ошибка'],
     words: ['помнить', 'забыть', 'ошибка'],
-    successMsg: 'Glostestet godkänt!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p22: {
     id: 'p22', lab: 3, chamber: 22,
-    title: 'TERMINAL 22 // MINNESBRON',
+    title: 'ТЕРМИНАЛ 22 // МОСТ',
     type: 'bridge',
     russian: 'МАРШРУТ: ВПЕРЁД, ВПЕРЁД, НАПРАВО, ВПЕРЁД.',
-    swedishCheat: 'Följ rutten från start (S): Upp (ВПЕРЁД), Upp (ВПЕРЁД), Höger (НАПРАВО), Upp (ВПЕРЁД).',
+    swedishCheat: 'Följ rutten från start: Upp (ВПЕРЁД), Upp (ВПЕРЁД), Höger (НАПРАВО), Upp (ВПЕРЁД).',
     calibration: ['ВПЕРЁД = framåt (uppåt på kartan)', 'НАПРАВО = åt höger'],
     vocabKeys: ['вперёд', 'направо', 'налево', 'осторожно'],
     start: { x: 1, y: 3 },
     goal: { x: 2, y: 0 },
     steps: ['up', 'up', 'right', 'up'],
-    successMsg: 'Du tog dig säkert över minnesbron!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p23: {
     id: 'p23', lab: 3, chamber: 23,
-    title: 'TERMINAL 23 // LJUD- & FREKVENSANALYS II',
+    title: 'ТЕРМИНАЛ 23 // ЗВУК',
     type: 'audio',
-    russian: 'ВЫКЛЮЧИ КАНАЛ, КОТОРЫЙ ЗВУЧИТ ОЧЕНЬ ВЫСОКО.',
+    russian: 'ВЫКЛЮЧИ КАНАЛ: ВЫСОКО.',
     swedishCheat: 'Stäng av kanalen med ljus/hög frekvens: ВЫСОКО (Kanal C).',
     calibration: ['ВЫСОКО = ljust (hög frekvens)', 'НИЗКО = mörkt (låg frekvens)'],
     vocabKeys: ['высоко', 'низко', 'быстро', 'медленно'],
     channels: [
-      { id: 'A', name: 'KANAL A', profile: 'low', bars: [3, 2, 3, 2] },
-      { id: 'B', name: 'KANAL B', profile: 'slow', bars: [4, 5, 4, 5] },
-      { id: 'C', name: 'KANAL C', profile: 'high', bars: [9, 10, 9, 10] }
+      { id: 'A', name: 'КАНАЛ A', profile: 'low', bars: [3, 2, 3, 2] },
+      { id: 'B', name: 'КАНАЛ B', profile: 'slow', bars: [4, 5, 4, 5] },
+      { id: 'C', name: 'КАНАЛ C', profile: 'high', bars: [9, 10, 9, 10] }
     ],
     targetChannel: 'C',
-    successMsg: 'Högfrekvenskanalen isolerad!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p24: {
     id: 'p24', lab: 3, chamber: 24,
-    title: 'TERMINAL 24 // ENKELT GLOSTEST',
+    title: 'ТЕРМИНАЛ 24 // СЛОВАРЬ',
     type: 'vocab_test',
-    russian: 'Översätt de tre ryska orden nedan.',
+    russian: 'ПЕРЕВОД: 3 СЛОВА',
     swedishCheat: 'страх = rädsla | свобода = frihet | искать = leta',
     calibration: ['страх = rädsla', 'свобода = frihet', 'искать = leta'],
     vocabKeys: ['страх', 'свобода', 'искать'],
     words: ['страх', 'свобода', 'искать'],
-    successMsg: 'Glostestet godkänt!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p25: {
     id: 'p25', lab: 3, chamber: 25,
-    title: 'TERMINAL 25 // SANNINGS- & MINNESMATRIS II',
+    title: 'ТЕРМИНАЛ 25 // МАТРИЦА',
     type: 'matrix',
     russian: 'НЕ СТРАХ И НЕ ОШИБКА. ТОЛЬКО СВОБОДА.',
-    swedishCheat: 'Slå AV СТРАХ (rädsla) och ОШИБКА (misstag), slå PÅ СВОБОДА (frihet).',
-    calibration: ['НЕ СТРАХ = inte rädsla (AV)', 'НЕ ОШИБКА = inte misstag (AV)', 'ТОЛЬКО СВОБОДА = endast frihet (PÅ)'],
+    swedishCheat: 'Slå AV (0) СТРАХ (rädsla) och ОШИБКА (misstag), slå PÅ (1) СВОБОДА (frihet).',
+    calibration: ['НЕ СТРАХ = inte rädsla (0)', 'НЕ ОШИБКА = inte misstag (0)', 'ТОЛЬКО СВОБОДА = endast frihet (1)'],
     vocabKeys: ['страх', 'ошибка', 'свобода', 'не'],
     switches: [
       { id: 'fear', ru: 'СТРАХ', target: false },
       { id: 'error', ru: 'ОШИБКА', target: false },
       { id: 'freedom', ru: 'СВОБОДА', target: true }
     ],
-    successMsg: 'Säkerhetsspärr 25 släppt!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p26: {
     id: 'p26', lab: 3, chamber: 26,
-    title: 'TERMINAL 26 // MINNESBRON II',
+    title: 'ТЕРМИНАЛ 26 // МОСТ',
     type: 'bridge',
     russian: 'МАРШРУТ: ВПЕРЁД, НАЛЕВО, ВПЕРЁД, ВПЕРЁД.',
     swedishCheat: 'Följ rutten från start: Upp (ВПЕРЁД), Vänster (НАЛЕВО), Upp (ВПЕРЁД), Upp (ВПЕРЁД).',
@@ -1765,50 +1837,44 @@ const PUZZLES = {
     start: { x: 2, y: 3 },
     goal: { x: 1, y: 0 },
     steps: ['up', 'left', 'up', 'up'],
-    successMsg: 'Bara en kammare kvar!'
+    successMsg: 'ПРИНЯТО ✓'
   },
   p27: {
     id: 'p27', lab: 3, chamber: 27,
-    title: 'TERMINAL 27 // SLUTPROVET',
+    title: 'ТЕРМИНАЛ 27 // ФИНАЛ',
     type: 'vocab_test',
-    russian: 'Översätt de tre sista orden för att låsa upp huvudporten ut ur labyrinten.',
+    russian: 'ПЕРЕВОД: 3 СЛОВА',
     swedishCheat: 'память = minne | правда = sanning | свобода = frihet',
     calibration: ['память = minne', 'правда = sanning', 'свобода = frihet'],
     vocabKeys: ['память', 'правда', 'свобода'],
     words: ['память', 'правда', 'свобода'],
-    successMsg: 'HUVUDPORTEN G9 ÖPPNAS! Vägen ut är fri!'
+    successMsg: 'ПРИНЯТО ✓'
   }
 };
 
 /* ============================================================================
-   6. KARTMALL (25x25 S-KURVA MED 9 SLUTNA KAMMARE PER LABYRINT)
+   6. KARTMALL (19x19 S-KURVA MED 9 SLUTNA 5x5-KAMMARE PER LABYRINT)
    ============================================================================ */
 const MAP_TEMPLATE = [
-  "#########################",
-  "#.......#.......#.......#",
-  "#.....1.#.....2.#.......#",
-  "#.......#.......#.......#",
-  "#.P.....a.......b.......#",
-  "#.......#.......#....3..#",
-  "#.......#.......#.......#",
-  "#.......#.......#.......#",
-  "####################c####",
-  "#.......#.......#.......#",
-  "#.......#.......#.......#",
-  "#.......#.......#.......#",
-  "#.......e.......d.......#",
-  "#.......#.......#.......#",
-  "#.....6.#...5...#..4....#",
-  "#.......#.......#.......#",
-  "####f####################",
-  "#.......#.......#.......#",
-  "#.....7.#.......#.......#",
-  "#.......#.......#..9....#",
-  "#.......g.......h.......#",
-  "#.......#.......#...#####",
-  "#.......#.....8.#...i..E#",
-  "#.......#.......#...#####",
-  "#########################"
+  "###################",
+  "#.....#.....#.....#",
+  "#...1.#...2.#.....#",
+  "#.P...a.....b.....#",
+  "#.....#.....#..3..#",
+  "#.....#.....#.....#",
+  "###############c###",
+  "#.....#.....#.....#",
+  "#.....#.....#.....#",
+  "#.....e.....d.....#",
+  "#...6.#..5..#.4...#",
+  "#.....#.....#.....#",
+  "###f###############",
+  "#.....#.....#.....#",
+  "#...7.#.....#..9..#",
+  "#.....g.....h.....#",
+  "#.....#.....#..####",
+  "#.....#...8.#..i.E#",
+  "###################"
 ];
 
 const LOCAL_PUZZLE_INDEX = { '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9 };
@@ -1816,51 +1882,51 @@ const LOCAL_DOOR_INDEX   = { 'a': 1, 'b': 2, 'c': 3, 'd': 4, 'e': 5, 'f': 6, 'g'
 
 const CAMERAS = [
   { x: 1,  y: 1,  localChamber: 1 },
-  { x: 9,  y: 1,  localChamber: 2 },
-  { x: 23, y: 1,  localChamber: 3 },
-  { x: 23, y: 9,  localChamber: 4 },
-  { x: 15, y: 9,  localChamber: 5 },
-  { x: 1,  y: 9,  localChamber: 6 },
-  { x: 1,  y: 17, localChamber: 7 },
-  { x: 15, y: 17, localChamber: 8 },
-  { x: 23, y: 17, localChamber: 9 }
+  { x: 7,  y: 1,  localChamber: 2 },
+  { x: 17, y: 1,  localChamber: 3 },
+  { x: 17, y: 7,  localChamber: 4 },
+  { x: 11, y: 7,  localChamber: 5 },
+  { x: 1,  y: 7,  localChamber: 6 },
+  { x: 1,  y: 13, localChamber: 7 },
+  { x: 11, y: 13, localChamber: 8 },
+  { x: 17, y: 13, localChamber: 9 }
 ];
 
-/* Objekt per labyrint (1, 2, 3) */
+/* Objekt per labyrint (1, 2, 3) anpassade för 5x5-kammare */
 const LABYRINTH_OBJECTS = {
   1: [
-    { x: 3, y: 1, type: 'poster', id: 'wp1' },
-    { x: 1, y: 7, type: 'heal', id: 'h1' },
-    { x: 11, y: 1, type: 'poster', id: 'wp2' },
-    { x: 10, y: 6, type: 'food', id: 'r1' },
-    { x: 21, y: 1, type: 'poster', id: 'wp3' },
-    { x: 22, y: 10, type: 'computer', id: 'log4' },
-    { x: 18, y: 10, type: 'poster', id: 'wp4' },
-    { x: 14, y: 14, type: 'food', id: 'r2' },
-    { x: 9, y: 15, type: 'heal', id: 'h2' },
-    { x: 2, y: 22, type: 'computer', id: 'log7' }
+    { x: 3,  y: 1,  type: 'poster', id: 'wp1' },
+    { x: 1,  y: 5,  type: 'heal', id: 'h1' },
+    { x: 9,  y: 1,  type: 'poster', id: 'wp2' },
+    { x: 8,  y: 5,  type: 'food', id: 'r1' },
+    { x: 15, y: 1,  type: 'poster', id: 'wp3' },
+    { x: 16, y: 8,  type: 'computer', id: 'log4' },
+    { x: 14, y: 8,  type: 'poster', id: 'wp4' },
+    { x: 10, y: 11, type: 'food', id: 'r2' },
+    { x: 7,  y: 11, type: 'heal', id: 'h2' },
+    { x: 2,  y: 17, type: 'computer', id: 'log7' }
   ],
   2: [
-    { x: 3, y: 1, type: 'poster', id: 'wp5' },
-    { x: 1, y: 7, type: 'heal', id: 'h3' },
-    { x: 11, y: 1, type: 'poster', id: 'wp6' },
-    { x: 18, y: 2, type: 'computer', id: 'log12' },
-    { x: 22, y: 6, type: 'food', id: 'r3' },
-    { x: 18, y: 10, type: 'poster', id: 'wp7' },
-    { x: 12, y: 10, type: 'computer', id: 'log15' },
-    { x: 14, y: 14, type: 'food', id: 'r4' },
-    { x: 9, y: 15, type: 'heal', id: 'h4' },
-    { x: 12, y: 18, type: 'computer', id: 'log18' }
+    { x: 3,  y: 1,  type: 'poster', id: 'wp5' },
+    { x: 1,  y: 5,  type: 'heal', id: 'h3' },
+    { x: 9,  y: 1,  type: 'poster', id: 'wp6' },
+    { x: 14, y: 2,  type: 'computer', id: 'log12' },
+    { x: 16, y: 5,  type: 'food', id: 'r3' },
+    { x: 14, y: 8,  type: 'poster', id: 'wp7' },
+    { x: 9,  y: 8,  type: 'computer', id: 'log15' },
+    { x: 10, y: 11, type: 'food', id: 'r4' },
+    { x: 7,  y: 11, type: 'heal', id: 'h4' },
+    { x: 9,  y: 14, type: 'computer', id: 'log18' }
   ],
   3: [
-    { x: 3, y: 1, type: 'poster', id: 'wp8' },
-    { x: 1, y: 7, type: 'heal', id: 'h5' },
-    { x: 10, y: 6, type: 'food', id: 'r5' },
-    { x: 22, y: 10, type: 'computer', id: 'log22' },
-    { x: 18, y: 10, type: 'poster', id: 'wp9' },
-    { x: 14, y: 14, type: 'food', id: 'r6' },
-    { x: 9, y: 15, type: 'heal', id: 'h6' },
-    { x: 18, y: 18, type: 'computer', id: 'log27' }
+    { x: 3,  y: 1,  type: 'poster', id: 'wp8' },
+    { x: 1,  y: 5,  type: 'heal', id: 'h5' },
+    { x: 8,  y: 5,  type: 'food', id: 'r5' },
+    { x: 16, y: 8,  type: 'computer', id: 'log22' },
+    { x: 14, y: 8,  type: 'poster', id: 'wp9' },
+    { x: 10, y: 11, type: 'food', id: 'r6' },
+    { x: 7,  y: 11, type: 'heal', id: 'h6' },
+    { x: 14, y: 14, type: 'computer', id: 'log27' }
   ]
 };
 
@@ -1936,13 +2002,14 @@ const DEFAULT_STATE = {
   introSeen: false,
   creatorMode: false,
   currentLab: 1,
-  player: { x: 2, y: 4, dir: 'right' },
-  checkpoint: { lab: 1, x: 2, y: 4 },
+  player: { x: 2, y: 3, dir: 'right' },
+  checkpoint: { lab: 1, x: 2, y: 3 },
   hearts: 5,
   maxHearts: 5,
   solvedPuzzles: [],
   unlockedDoors: [],
   puzzleAttempts: {},
+  viewedPosters: [],
   collectedLogs: [],
   eatenRations: [],
   seenThoughts: [],
@@ -1961,7 +2028,7 @@ function loadState() {
     const parsed = JSON.parse(raw);
     const merged = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
     if (!merged.player || getTileAt(merged.player.x, merged.player.y) === '#') {
-      merged.player = { x: 2, y: 4, dir: 'right' };
+      merged.player = { x: 2, y: 3, dir: 'right' };
     }
     return merged;
   } catch (e) {
@@ -2039,8 +2106,8 @@ function getTileAt(x, y) {
 }
 
 function getLocalChamber(x, y) {
-  const col = x < 8 ? 0 : x < 16 ? 1 : 2;
-  const row = y < 8 ? 0 : y < 16 ? 1 : 2;
+  const col = x < 6 ? 0 : x < 12 ? 1 : 2;
+  const row = y < 6 ? 0 : y < 12 ? 1 : 2;
   if (row === 0) return col + 1;   // 1..3
   if (row === 1) return 6 - col;   // 6..4
   return 7 + col;                  // 7..9
@@ -2151,9 +2218,9 @@ function handleLabyrinthExit() {
   if (state.currentLab < 3) {
     const nextLab = state.currentLab + 1;
     state.currentLab = nextLab;
-    state.player = { x: 2, y: 4, dir: 'right' };
-    state.checkpoint = { lab: nextLab, x: 2, y: 4 };
-    playerVisual = { x: 2, y: 4 };
+    state.player = { x: 2, y: 3, dir: 'right' };
+    state.checkpoint = { lab: nextLab, x: 2, y: 3 };
+    playerVisual = { x: 2, y: 3 };
     movePath = [];
     saveState();
     updateActionPrompt();
@@ -2294,7 +2361,7 @@ function verifyMapReachability() {
     for (let x = 0; x < MAP_TEMPLATE[0].length; x++) {
       const ch = MAP_TEMPLATE[y][x];
       if (LOCAL_PUZZLE_INDEX[ch] || ch === 'E') {
-        const p = findPath(2, 4, x, y, true);
+        const p = findPath(2, 3, x, y, true);
         if (p.length === 0) console.warn('Onåbar ruta i kartan:', ch, x, y);
       }
     }
@@ -2380,19 +2447,9 @@ function renderLoop() {
       const ch = MAP_TEMPLATE[y][x];
 
       if (ch === '#') {
-        ctx.fillStyle = '#F7F5EE';
-        ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
-        ctx.strokeStyle = '#111111';
-        ctx.lineWidth = 2.5;
-        ctx.strokeRect(px + 1, py + 1, TILE_SIZE - 2, TILE_SIZE - 2);
-
-        if ((x * 7 + y * 13) % 11 === 0) {
-          ctx.fillStyle = '#111111';
-          ctx.fillRect(px + TILE_SIZE * 0.36, py + TILE_SIZE * 0.36, TILE_SIZE * 0.28, TILE_SIZE * 0.28);
-        } else if ((x + y) % 9 === 0) {
-          ctx.fillStyle = labAccent;
-          ctx.fillRect(px + 4, py + 4, 8, 8);
-        }
+        // Sömlösa väggar utan interna rutnätslinjer
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(px, py, TILE_SIZE + 0.6, TILE_SIZE + 0.6);
       } else {
         ctx.fillStyle = (x + y) % 2 === 0 ? '#F4F1E8' : '#EFECE2';
         ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
@@ -2406,14 +2463,14 @@ function renderLoop() {
         const doorId = getDoorIdFromChar(ch);
         const unlocked = state.unlockedDoors.includes(doorId);
         if (!unlocked) {
-          ctx.fillStyle = '#E62E2D';
+          ctx.fillStyle = '#D92B2B';
           ctx.fillRect(px + 3, py + 3, TILE_SIZE - 6, TILE_SIZE - 6);
           ctx.strokeStyle = '#111111';
           ctx.lineWidth = 3;
           ctx.strokeRect(px + 3, py + 3, TILE_SIZE - 6, TILE_SIZE - 6);
           drawPixelKey(px + TILE_SIZE / 2, py + TILE_SIZE / 2);
         } else {
-          ctx.strokeStyle = '#009955';
+          ctx.strokeStyle = '#15803D';
           ctx.lineWidth = 2.5;
           ctx.strokeRect(px + 5, py + 5, TILE_SIZE - 10, TILE_SIZE - 10);
         }
@@ -2427,13 +2484,13 @@ function renderLoop() {
 
         ctx.fillStyle = '#111111';
         ctx.fillRect(px + 7, py + 7, TILE_SIZE - 10, TILE_SIZE - 10);
-        ctx.fillStyle = isPulsing ? '#F5B800' : (solved ? '#009955' : '#0044CC');
+        ctx.fillStyle = isPulsing ? '#F2B705' : (solved ? '#15803D' : '#0047AB');
         ctx.fillRect(px + 4, py + 4, TILE_SIZE - 10, TILE_SIZE - 10);
         ctx.strokeStyle = '#111111';
         ctx.lineWidth = 2.5;
         ctx.strokeRect(px + 4, py + 4, TILE_SIZE - 10, TILE_SIZE - 10);
 
-        ctx.fillStyle = solved ? '#111111' : '#F5B800';
+        ctx.fillStyle = solved ? '#111111' : '#F2B705';
         ctx.fillRect(px + 9, py + 9, TILE_SIZE - 20, TILE_SIZE * 0.35);
 
         ctx.fillStyle = solved ? '#22C55E' : '#111111';
@@ -2444,7 +2501,7 @@ function renderLoop() {
 
       // Utgång (SLUSS / UT)
       if (ch === 'E') {
-        ctx.fillStyle = '#009955';
+        ctx.fillStyle = '#15803D';
         ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
         ctx.strokeStyle = '#111111';
         ctx.lineWidth = 3;
@@ -2464,27 +2521,11 @@ function renderLoop() {
     const py = obj.y * TILE_SIZE;
 
     if (obj.type === 'poster') {
-      ctx.fillStyle = '#F5B800';
-      ctx.fillRect(px + 7, py + 7, TILE_SIZE - 14, TILE_SIZE - 14);
-      ctx.strokeStyle = '#111111';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(px + 7, py + 7, TILE_SIZE - 14, TILE_SIZE - 14);
-      ctx.fillStyle = '#111111';
-      ctx.font = 'bold 13px "JetBrains Mono"';
-      ctx.textAlign = 'center';
-      ctx.fillText('?', px + TILE_SIZE / 2, py + TILE_SIZE / 2 + 5);
+      const viewed = state.viewedPosters.includes(obj.id);
+      drawPosterTile(px, py, viewed);
     } else if (obj.type === 'food') {
       if (state.eatenRations.includes(obj.id)) continue;
-      const bob = Math.sin(animFrame * 0.08 + obj.x) * 2;
-      ctx.fillStyle = '#009955';
-      ctx.fillRect(px + 10, py + 11 + bob, TILE_SIZE - 20, TILE_SIZE - 22);
-      ctx.strokeStyle = '#111111';
-      ctx.lineWidth = 2.2;
-      ctx.strokeRect(px + 10, py + 11 + bob, TILE_SIZE - 20, TILE_SIZE - 22);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 12px "JetBrains Mono"';
-      ctx.textAlign = 'center';
-      ctx.fillText('+', px + TILE_SIZE / 2, py + TILE_SIZE / 2 + 4 + bob);
+      drawRationTile(px, py);
     } else if (obj.type === 'computer') {
       const read = state.collectedLogs.includes(obj.id);
       drawComputerTerminal(px, py, read);
@@ -2528,22 +2569,110 @@ function renderLoop() {
 function drawPixelKey(cx, cy) {
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.fillStyle = '#F5B800';
+  ctx.fillStyle = '#F2B705';
   ctx.strokeStyle = '#111111';
   ctx.lineWidth = 1.8;
 
   ctx.fillRect(-11, -5, 9, 10);
   ctx.strokeRect(-11, -5, 9, 10);
-  ctx.fillStyle = '#E62E2D';
+  ctx.fillStyle = '#D92B2B';
   ctx.fillRect(-8, -2, 3, 4);
 
-  ctx.fillStyle = '#F5B800';
+  ctx.fillStyle = '#F2B705';
   ctx.fillRect(-2, -2, 13, 4);
   ctx.strokeRect(-2, -2, 13, 4);
 
   ctx.fillRect(5, 2, 3, 4);
   ctx.fillRect(9, 2, 3, 5);
   ctx.restore();
+}
+
+function drawPosterTile(px, py, viewed) {
+  const s = TILE_SIZE;
+  const pad = 6;
+  const w = s - pad * 2;
+  const h = s - pad * 2;
+
+  // Ram: kadmiumgul när oläst, dämpad skiffer/vit när sedd
+  ctx.fillStyle = viewed ? '#E5E7EB' : '#F2B705';
+  ctx.fillRect(px + pad, py + pad, w, h);
+  ctx.strokeStyle = viewed ? '#64748B' : '#111111';
+  ctx.lineWidth = 2.4;
+  ctx.strokeRect(px + pad, py + pad, w, h);
+
+  // Inre planschyta
+  const ix = px + pad + 3;
+  const iy = py + pad + 3;
+  const iw = w - 6;
+  const ih = h - 6;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(ix, iy, iw, ih);
+
+  // Mini-illustration (himmel, sol, berg) + textrader
+  ctx.fillStyle = viewed ? '#CBD5E1' : '#93C5FD';
+  ctx.fillRect(ix, iy, iw, ih * 0.55);
+
+  ctx.fillStyle = viewed ? '#94A3B8' : '#F2B705';
+  ctx.fillRect(ix + iw - 7, iy + 2, 5, 5);
+
+  ctx.fillStyle = viewed ? '#64748B' : '#0047AB';
+  ctx.beginPath();
+  ctx.moveTo(ix, iy + ih * 0.55);
+  ctx.lineTo(ix + iw * 0.45, iy + 4);
+  ctx.lineTo(ix + iw * 0.85, iy + ih * 0.55);
+  ctx.closePath();
+  ctx.fill();
+
+  // Textlinjer under bilden
+  ctx.fillStyle = viewed ? '#64748B' : '#111111';
+  ctx.fillRect(ix + 2, iy + ih * 0.68, iw - 4, 2);
+  ctx.fillRect(ix + 2, iy + ih * 0.84, iw * 0.65, 2);
+
+  if (!viewed) {
+    // Blinkande indikatorprick i övre högra hörnet
+    if (Math.floor(animFrame / 16) % 2 === 0) {
+      ctx.fillStyle = '#D92B2B';
+      ctx.fillRect(px + s - 10, py + 3, 7, 7);
+      ctx.strokeStyle = '#111111';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(px + s - 10, py + 3, 7, 7);
+    }
+  } else {
+    // Liten grön bock-badge när planschen redan har setts
+    ctx.fillStyle = '#15803D';
+    ctx.fillRect(px + s - 13, py + s - 13, 10, 10);
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(px + s - 13, py + s - 13, 10, 10);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 8px "JetBrains Mono"';
+    ctx.textAlign = 'center';
+    ctx.fillText('✓', px + s - 8, py + s - 5);
+  }
+}
+
+function drawRationTile(px, py) {
+  const s = TILE_SIZE;
+  const bob = Math.sin(animFrame * 0.08 + px) * 1.8;
+  const cy = py + s / 2 + bob;
+
+  // Vänster: Fältflaska / dryck (koboltblå med gulkork)
+  ctx.fillStyle = '#0047AB';
+  ctx.fillRect(px + 9, cy - 5, 11, 14);
+  ctx.strokeStyle = '#111111';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(px + 9, cy - 5, 11, 14);
+  ctx.fillStyle = '#F2B705';
+  ctx.fillRect(px + 12, cy - 9, 5, 4);
+  ctx.strokeRect(px + 12, cy - 9, 5, 4);
+
+  // Höger: Matranson / frukt (vermilionröd med grönt blad)
+  ctx.fillStyle = '#D92B2B';
+  ctx.fillRect(px + 22, cy - 3, 12, 12);
+  ctx.strokeRect(px + 22, cy - 3, 12, 12);
+  ctx.fillStyle = '#15803D';
+  ctx.fillRect(px + 27, cy - 7, 6, 4);
+  ctx.strokeRect(px + 27, cy - 7, 6, 4);
 }
 
 function drawComputerTerminal(px, py, isRead) {
@@ -2760,8 +2889,8 @@ function renderPuzzleUI() {
     const options = buildCleanOptions(entry);
     area.innerHTML = `
       <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:0.75rem; font-weight:800;">
-        <span class="tag" style="background:var(--cadmium);">GLOSTEST</span>
-        <span>ORD ${workState.wordIdx + 1} AV ${p.words.length}</span>
+        <span class="tag" style="background:var(--cadmium);">СЛОВАРЬ</span>
+        <span>${workState.wordIdx + 1} / ${p.words.length}</span>
       </div>
       <div class="neo-box" style="padding:16px; text-align:center; margin-bottom:12px;">
         <div style="font-size:1.55rem; font-weight:800;">${entry.ru}</div>
@@ -2776,7 +2905,6 @@ function renderPuzzleUI() {
     `;
   } else if (p.type === 'box') {
     area.innerHTML = `
-      <p style="font-size:0.74rem; font-weight:800; margin:0 0 6px 0;">TRYCK PÅ OBJEKT FÖR ATT FLYTTA:</p>
       <div class="tray-grid">
         ${p.items.map(it => {
           const isSel = workState.includes(it.id);
@@ -2788,10 +2916,10 @@ function renderPuzzleUI() {
           `;
         }).join('')}
       </div>
-      <p style="font-size:0.74rem; font-weight:800; margin:0 0 6px 0;">LÅDAN (КОРОБКА):</p>
+      <p style="font-size:0.74rem; font-weight:800; margin:0 0 6px 0;">КОРОБКА:</p>
       <div class="drop-box-zone">
         ${workState.length === 0
-          ? '<span style="color:#666; font-size:0.78rem;">[Tom låda]</span>'
+          ? '<span style="color:#666; font-size:0.78rem;">[ 0 ]</span>'
           : workState.map(id => {
               const it = p.items.find(x => x.id === id);
               return `<div class="neo-box" style="padding:5px; cursor:pointer;" onclick="toggleBoxSel('${id}')">${renderShapeSVG(it.shape, it.color, 30)}</div>`;
@@ -2804,20 +2932,20 @@ function renderPuzzleUI() {
     const isStop = cmd === 'СТОЙ';
     area.innerHTML = `
       <div class="sensor-screen">
-        <div style="font-size:0.7rem; color:var(--cadmium); margin-bottom:4px;">SENSOR (${workState.stepIdx + 1}/${p.sequence.length})</div>
-        <div class="pixel-font" style="font-size:1.4rem; color:${isStop ? '#E62E2D' : '#22C55E'};">${cmd}</div>
+        <div style="font-size:0.7rem; color:var(--cadmium); margin-bottom:4px;">${workState.stepIdx + 1} / ${p.sequence.length}</div>
+        <div class="pixel-font" style="font-size:1.4rem; color:${isStop ? '#D92B2B' : '#22C55E'};">${cmd}</div>
       </div>
       <div class="corridor-track">
         ${[0, 1, 2, 3, 4].map(idx => `
           <div class="corridor-cell ${workState.pos === idx ? 'active-pos' : ''} ${idx === 4 ? 'exit-pos' : ''}">
-            <div>${workState.pos === idx ? '🧍‍♀️' : idx === 4 ? '🚪 UT' : `RUTA ${idx + 1}`}</div>
+            <div>${workState.pos === idx ? '🧍‍♀️' : idx === 4 ? '🚪' : `${idx + 1}`}</div>
           </div>
         `).join('')}
       </div>
       <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:10px;">
-        <button type="button" class="neo-btn btn-emerald" style="height:50px;" onclick="handleCorridorStep('walk')">STEG (1)</button>
-        <button type="button" class="neo-btn btn-cadmium" style="height:50px;" onclick="handleCorridorStep('wait')">VÄNTA</button>
-        <button type="button" class="neo-btn btn-cobalt" style="height:50px;" onclick="handleCorridorStep('run')">SPRING (2)</button>
+        <button type="button" class="neo-btn btn-emerald" style="height:50px;" onclick="handleCorridorStep('walk')">+1</button>
+        <button type="button" class="neo-btn btn-cadmium" style="height:50px;" onclick="handleCorridorStep('wait')">0</button>
+        <button type="button" class="neo-btn btn-cobalt" style="height:50px;" onclick="handleCorridorStep('run')">+2</button>
       </div>
     `;
   } else if (p.type === 'stamp') {
@@ -2825,23 +2953,23 @@ function renderPuzzleUI() {
     const icons = Array.from({ length: c.count }, () => renderShapeSVG(c.shape, c.color, 40)).join('');
     area.innerHTML = `
       <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:800;">
-        <span>PASSKONTROLL</span>
-        <span>KORT ${workState.caseIdx + 1} / ${p.cases.length}</span>
+        <span>КОНТРОЛЬ</span>
+        <span>${workState.caseIdx + 1} / ${p.cases.length}</span>
       </div>
       <div class="passport-card">
         <div style="display:flex; justify-content:center; gap:14px; padding:10px 0;">${icons}</div>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <button type="button" class="neo-btn btn-emerald" style="height:50px;" onclick="handleStampPick(true)">✓ ДА (GODKÄNN)</button>
-        <button type="button" class="neo-btn btn-vermilion" style="height:50px;" onclick="handleStampPick(false)">✗ НЕТ (AVVISA)</button>
+        <button type="button" class="neo-btn btn-emerald" style="height:50px; font-size:0.9rem;" onclick="handleStampPick(true)">✓ ДА</button>
+        <button type="button" class="neo-btn btn-vermilion" style="height:50px; font-size:0.9rem;" onclick="handleStampPick(false)">✗ НЕТ</button>
       </div>
     `;
   } else if (p.type === 'wires') {
     const wires = [
-      { id: 'red', label: 'KABEL A', color: '#E62E2D', tc: '#FFF' },
-      { id: 'blue', label: 'KABEL B', color: '#0044CC', tc: '#FFF' },
-      { id: 'yellow', label: 'KABEL C', color: '#F5B800', tc: '#111' },
-      { id: 'green', label: 'KABEL D', color: '#009955', tc: '#FFF' }
+      { id: 'red', label: 'A', color: '#D92B2B', tc: '#FFF' },
+      { id: 'blue', label: 'B', color: '#0047AB', tc: '#FFF' },
+      { id: 'yellow', label: 'C', color: '#F2B705', tc: '#111' },
+      { id: 'green', label: 'D', color: '#15803D', tc: '#FFF' }
     ];
     area.innerHTML = `
       <div class="wire-grid">
@@ -2862,7 +2990,7 @@ function renderPuzzleUI() {
               <div class="wire-node"
                    style="${wObj ? `background:${wObj.color}; color:${wObj.tc};` : ''}"
                    onclick="connectWireSlot(${slot})">
-                <span>━[${slot}]</span><span>${wObj ? wObj.label : 'TOM'}</span>
+                <span>━[${slot}]</span><span>${wObj ? wObj.label : '—'}</span>
               </div>
             `;
           }).join('')}
@@ -2872,8 +3000,8 @@ function renderPuzzleUI() {
   } else if (p.type === 'scale') {
     const catalog = [
       { id: 'iron', ru: 'ЖЕЛЕЗО', w: 5, c: '#111111', tc: '#FFF' },
-      { id: 'stone', ru: 'КАМЕНЬ', w: 3, c: '#0044CC', tc: '#FFF' },
-      { id: 'feather', ru: 'ПЁРЫШКО', w: 1, c: '#F5B800', tc: '#111' }
+      { id: 'stone', ru: 'КАМЕНЬ', w: 3, c: '#0047AB', tc: '#FFF' },
+      { id: 'feather', ru: 'ПЁРЫШКО', w: 1, c: '#F2B705', tc: '#111' }
     ];
     const leftTotal = workState.leftWeights.reduce((a, b) => a + b.w, 0);
     const diff = leftTotal - p.rightWeight;
@@ -2883,7 +3011,7 @@ function renderPuzzleUI() {
         ${catalog.map(w => `
           <button type="button" class="neo-btn" style="background:${w.c}; color:${w.tc};"
                   onclick="if(workState.leftWeights.length<4){workState.leftWeights.push({ru:'${w.ru}',w:${w.w}}); renderPuzzleUI();}">
-            + ${w.ru} (${w.w} kg)
+            + ${w.ru}
           </button>
         `).join('')}
       </div>
@@ -2891,13 +3019,13 @@ function renderPuzzleUI() {
         <div class="scale-beam" style="transform:rotate(${tilt}deg);"></div>
         <div class="scale-pans">
           <div>
-            <div style="font-size:0.72rem; font-weight:800; margin-bottom:4px;">VÄNSTER (${leftTotal} kg)</div>
+            <div style="font-size:0.72rem; font-weight:800; margin-bottom:4px;">ЛЕВАЯ (${leftTotal})</div>
             <div class="scale-pan">
-              ${workState.leftWeights.map((w, i) => `<span class="tag" style="background:#FFF; cursor:pointer;" onclick="workState.leftWeights.splice(${i},1); renderPuzzleUI();">${w.ru} ✕</span>`).join('') || '<span style="font-size:0.72rem; color:#666;">[Tom]</span>'}
+              ${workState.leftWeights.map((w, i) => `<span class="tag" style="background:#FFF; cursor:pointer;" onclick="workState.leftWeights.splice(${i},1); renderPuzzleUI();">${w.ru} ✕</span>`).join('') || '<span style="font-size:0.72rem; color:#666;">[ 0 ]</span>'}
             </div>
           </div>
           <div>
-            <div style="font-size:0.72rem; font-weight:800; margin-bottom:4px;">HÖGER (${p.rightWeight} kg)</div>
+            <div style="font-size:0.72rem; font-weight:800; margin-bottom:4px;">ПРАВАЯ (${p.rightWeight})</div>
             <div class="scale-pan" style="background:#E2DDD0;"><span class="tag" style="background:var(--cadmium);">${p.rightLabel}</span></div>
           </div>
         </div>
@@ -2929,7 +3057,6 @@ function renderPuzzleUI() {
     `;
   } else if (p.type === 'timeline') {
     area.innerHTML = `
-      <p style="font-size:0.74rem; font-weight:800; margin:0 0 6px 0;">1. TRYCK PÅ ETT TIDSORD NEDAN:</p>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
         ${p.cards.map(c => {
           const isSel = workState.selectedCard === c.id;
@@ -2941,15 +3068,14 @@ function renderPuzzleUI() {
           `;
         }).join('')}
       </div>
-      <p style="font-size:0.74rem; font-weight:800; margin:0 0 6px 0;">2. PLACERA I ORDNING (1 → 2 → 3):</p>
       <div class="timeline-slots">
         ${[0, 1, 2].map(idx => {
           const cid = workState.slots[idx];
           const cardObj = p.cards.find(x => x.id === cid);
           return `
             <div class="timeline-slot" onclick="placeTimelineSlot(${idx})">
-              <span style="font-size:0.68rem; font-weight:800;">PLATS ${idx + 1}</span>
-              <span style="font-size:0.95rem; font-weight:800; color:var(--cobalt);">${cardObj ? cardObj.ru : '[TOM]'}</span>
+              <span style="font-size:0.68rem; font-weight:800;">[ ${idx + 1} ]</span>
+              <span style="font-size:0.95rem; font-weight:800; color:var(--cobalt);">${cardObj ? cardObj.ru : '—'}</span>
             </div>
           `;
         }).join('')}
@@ -2957,9 +3083,6 @@ function renderPuzzleUI() {
     `;
   } else if (p.type === 'audio') {
     area.innerHTML = `
-      <p style="font-size:0.74rem; font-weight:700; margin:0 0 8px 0;">
-        Tryck på <strong>LYSSNA</strong> för att höra signalen och <strong>STÄNG AV</strong> rätt kanal:
-      </p>
       ${p.channels.map(ch => `
         <div class="audio-channel-card">
           <div>
@@ -2969,8 +3092,8 @@ function renderPuzzleUI() {
             </div>
           </div>
           <div style="display:flex; gap:6px;">
-            <button type="button" class="neo-btn btn-cobalt" onclick="SoundFX.playSignal('${ch.profile}')">🔊 LYSSNA</button>
-            <button type="button" class="neo-btn btn-vermilion" onclick="handleAudioMute('${ch.id}')">STÄNG AV</button>
+            <button type="button" class="neo-btn btn-cobalt" onclick="SoundFX.playSignal('${ch.profile}')">🔊 ♪</button>
+            <button type="button" class="neo-btn btn-vermilion" onclick="handleAudioMute('${ch.id}')">ВЫКЛ ✕</button>
           </div>
         </div>
       `).join('')}
@@ -2984,7 +3107,7 @@ function renderPuzzleUI() {
             <span style="font-size:1.05rem;">${sw.ru}</span>
             <button type="button" class="neo-btn ${isOn ? 'btn-emerald' : ''}"
                     onclick="SoundFX.step(); workState.states['${sw.id}']=!workState.states['${sw.id}']; renderPuzzleUI();">
-              ${isOn ? '● PÅ (1)' : '○ AV (0)'}
+              ${isOn ? '● 1' : '○ 0'}
             </button>
           </div>
         `;
@@ -3005,7 +3128,7 @@ function renderPuzzleUI() {
       }
     }
     area.innerHTML = `
-      <div style="font-size:0.74rem; font-weight:800; text-align:center;">STEG ${workState.stepIdx} / ${p.steps.length}</div>
+      <div style="font-size:0.74rem; font-weight:800; text-align:center;">${workState.stepIdx} / ${p.steps.length}</div>
       <div class="bridge-grid">${cellsHtml}</div>
       <div style="display:grid; grid-template-columns:repeat(3, 84px); gap:6px; justify-content:center;">
         <div></div>
@@ -3070,7 +3193,7 @@ window.handleVocabTestPick = function(btn, isCorrect) {
   } else {
     btn.classList.add('wrong');
     btn.disabled = true;
-    onPuzzleFailure('Fel översättning!');
+    onPuzzleFailure();
   }
 };
 
@@ -3085,7 +3208,7 @@ window.handleCorridorStep = function(action) {
   if (!ok) {
     workState.pos = 0;
     workState.stepIdx = 0;
-    onPuzzleFailure(`Larm utlöst! Kommandot var "${cmd}".`);
+    onPuzzleFailure();
     renderPuzzleUI();
     return;
   }
@@ -3110,7 +3233,7 @@ window.handleStampPick = function(saysYes) {
     if (workState.caseIdx >= p.cases.length) onPuzzleSuccess();
     else renderPuzzleUI();
   } else {
-    onPuzzleFailure('Fel beslut på passet!');
+    onPuzzleFailure();
   }
 };
 
@@ -3118,7 +3241,7 @@ window.handleAudioMute = function(chId) {
   if (chId === currentPuzzle.targetChannel) {
     onPuzzleSuccess();
   } else {
-    onPuzzleFailure('Fel ljudkanal!');
+    onPuzzleFailure();
   }
 };
 
@@ -3127,7 +3250,7 @@ window.handleBridgeStep = function(dir) {
   const expected = p.steps[workState.stepIdx];
   if (dir !== expected) {
     workState = { x: p.start.x, y: p.start.y, stepIdx: 0, visited: [`${p.start.x},${p.start.y}`] };
-    onPuzzleFailure('Fel riktning på bron — du föll tillbaka till start!');
+    onPuzzleFailure();
     renderPuzzleUI();
     return;
   }
@@ -3172,15 +3295,15 @@ document.getElementById('puzzle-submit-btn').addEventListener('click', () => {
   else if (p.type === 'matrix') ok = p.switches.every(sw => Boolean(workState.states[sw.id]) === sw.target);
 
   if (ok) onPuzzleSuccess();
-  else onPuzzleFailure('Fel svar! Kontrollera de ryska orden och försök igen.');
+  else onPuzzleFailure();
 });
 
 function onPuzzleSuccess() {
   const p = currentPuzzle;
   SoundFX.success();
   const fb = document.getElementById('puzzle-feedback');
-  fb.style.color = '#009955';
-  fb.textContent = '✓ ' + p.successMsg;
+  fb.style.color = '#15803D';
+  fb.textContent = p.successMsg || 'ПРИНЯТО ✓';
 
   if (!state.solvedPuzzles.includes(p.id)) {
     state.solvedPuzzles.push(p.id);
@@ -3202,7 +3325,7 @@ function onPuzzleSuccess() {
   setTimeout(() => closeModal('puzzle-modal'), 1150);
 }
 
-function onPuzzleFailure(msg) {
+function onPuzzleFailure() {
   const p = currentPuzzle;
   SoundFX.fail();
   const card = document.getElementById('puzzle-card');
@@ -3225,18 +3348,18 @@ function onPuzzleFailure(msg) {
   saveState();
 
   const fb = document.getElementById('puzzle-feedback');
-  fb.style.color = '#E62E2D';
+  fb.style.color = '#D92B2B';
 
   if (state.hearts === 0) {
-    fb.textContent = '✗ FEL! Du förlorade ditt sista hjärta (0 ♥)...';
+    fb.textContent = 'ОШИБКА ✕ (0 ♥)';
     setTimeout(() => {
       closeModal('puzzle-modal');
       handleZeroHearts();
-    }, 1150);
+    }, 1050);
     return;
   }
 
-  fb.textContent = `✗ ${msg} (-1 ♥, ${state.hearts} kvar). Glosorna har lagts i din gloskö!`;
+  fb.textContent = `ОШИБКА ✕ (-1 ♥)`;
 
   // Om hon svarar fel mer än en gång: visa en centrerad frustrerad replik från Maja
   if (attempts > 1) {
@@ -3286,26 +3409,33 @@ function handleZeroHearts() {
 function openPosterModal(posterId) {
   const wp = WALL_POSTERS[posterId];
   if (!wp) return;
+
+  if (!state.viewedPosters.includes(posterId)) {
+    state.viewedPosters.push(posterId);
+    saveState();
+  }
+
   const html = `
     ${wp.cards.map(c => `
       <div class="neo-box" style="padding:11px; display:flex; align-items:center; gap:12px; margin-bottom:9px;">
         <div>${renderShapeSVG(c.icon, '#111111', 38)}</div>
         <div>
           <div style="font-size:1rem; font-weight:800; color:var(--cobalt);">${c.ru}</div>
-          <div style="font-size:0.76rem; color:#444;">${c.hint}</div>
+          <div style="font-size:0.72rem; font-weight:800; color:#555; margin-top:4px;">MAJAS TOLKNING AV BILDEN:</div>
+          <div style="font-size:0.78rem; color:#222; font-style:italic;">"${c.hint}"</div>
         </div>
       </div>
     `).join('')}
     <p style="background:var(--bg-concrete); padding:9px; border-left:4px solid var(--ink); font-size:0.78rem; margin:0;">
-      <strong>Anteckning:</strong> ${wp.note}
+      <strong>MAJAS NOTERING:</strong> ${wp.note}
     </p>
   `;
   showCenterModal({
-    tag: 'VÄGGPLANSCH',
+    tag: 'VÄGGPLANSCH // TOLKNING',
     tagBg: 'var(--cadmium)',
     title: wp.title,
     html,
-    btnText: 'STÄNG PLANSCH'
+    btnText: 'ЗАКРЫТЬ ✕'
   });
 }
 
@@ -3533,24 +3663,26 @@ function startVocabDrill() {
   }
 
   vocabSession = {
-    batch: state.activeVocabQueue.slice(0, 3),
-    index: 0
+    words: state.activeVocabQueue.slice(0, 3).map(item => ({ ...item })),
+    index: 0,
+    locked: false
   };
   renderVocabQuestion();
 }
 
 function renderVocabQuestion() {
   const area = document.getElementById('train-content-area');
-  const item = vocabSession.batch[vocabSession.index];
+  const item = vocabSession.words[vocabSession.index];
   const entry = VOCAB_DB[item.key];
   const options = buildCleanOptions(entry);
+  vocabSession.locked = false;
 
   area.innerHTML = `
     <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.75rem; font-weight:800;">
       <span class="tag" style="background:${item.source === 'failed' ? 'var(--vermilion)' : 'var(--cobalt)'}; color:#FFF;">
         ${item.source === 'failed' ? 'Från missad uppgift' : 'Förstärkning'}
       </span>
-      <span>ORD ${vocabSession.index + 1} / ${vocabSession.batch.length}</span>
+      <span>ORD ${vocabSession.index + 1} / ${vocabSession.words.length}</span>
     </div>
     <div class="neo-box" style="padding:16px; text-align:center; margin-bottom:12px;">
       <div style="font-size:1.5rem; font-weight:800;">${entry.ru}</div>
@@ -3562,32 +3694,68 @@ function renderVocabQuestion() {
         <span>→</span>
       </button>
     `).join('')}
-    <div id="vocab-drill-fb" style="min-height:22px; font-weight:800; font-size:0.8rem;"></div>
+    <div id="vocab-drill-fb" style="min-height:24px; font-weight:800; font-size:0.86rem;"></div>
   `;
 }
 
 window.answerVocabChoice = function(btn, isCorrect) {
+  if (vocabSession.locked) return;
+  vocabSession.locked = true;
   const fb = document.getElementById('vocab-drill-fb');
+  const currentItem = vocabSession.words[vocabSession.index];
+
   if (isCorrect) {
     SoundFX.success();
     btn.classList.add('correct');
-    const key = vocabSession.batch[vocabSession.index].key;
-    state.activeVocabQueue = state.activeVocabQueue.filter(q => q.key !== key);
-    if (!state.learnedVocab.includes(key)) state.learnedVocab.push(key);
+    fb.style.color = '#15803D';
+    fb.textContent = 'ПРИНЯТО ✓';
+
+    state.activeVocabQueue = state.activeVocabQueue.filter(q => q.key !== currentItem.key);
+    if (!state.learnedVocab.includes(currentItem.key)) state.learnedVocab.push(currentItem.key);
     saveState();
     document.getElementById('tab-vocab-count').textContent = state.activeVocabQueue.length;
 
     setTimeout(() => {
       vocabSession.index++;
-      if (vocabSession.index < vocabSession.batch.length) renderVocabQuestion();
+      if (vocabSession.index < vocabSession.words.length) renderVocabQuestion();
       else completeTrainReward('Glosomgång avklarad!');
     }, 550);
   } else {
     SoundFX.fail();
     btn.classList.add('wrong');
-    btn.disabled = true;
-    fb.style.color = '#E62E2D';
-    fb.textContent = '✗ Fel — välj ett annat alternativ!';
+    fb.style.color = '#D92B2B';
+    fb.textContent = 'ОШИБКА ✕ (-1 ♥) — Ordet läggs sist i omgången!';
+
+    // Behåll ordet i activeVocabQueue och lägg till det direkt sist i pågående omgång
+    const existing = state.activeVocabQueue.find(q => q.key === currentItem.key);
+    if (!existing) state.activeVocabQueue.push({ key: currentItem.key, source: 'failed' });
+    else existing.source = 'failed';
+
+    vocabSession.words.push({ ...currentItem, source: 'failed' });
+    state.hearts = Math.max(0, state.hearts - 1);
+    saveState();
+    document.getElementById('tab-vocab-count').textContent = state.activeVocabQueue.length;
+
+    setTimeout(() => {
+      if (state.hearts === 0) {
+        showCenterModal({
+          tag: '0 ♥ // FORTSÄTT ÖVA',
+          tagBg: 'var(--emerald)',
+          tagColor: 'var(--white)',
+          title: 'GE INTE UPP — KLARA OMGÅNGEN!',
+          html: `<p style="font-style:italic; margin-top:0;">"Huvudet snurrar till, men jag kan fortfarande klara de här orden. Om jag sätter resten av omgången vinner jag tillbaka ett hjärta direkt!"</p>`,
+          btnText: 'FORTSÄTT GLOSÖVNINGEN →',
+          btnClass: 'btn-emerald',
+          onClose: () => {
+            vocabSession.index++;
+            renderVocabQuestion();
+          }
+        });
+      } else {
+        vocabSession.index++;
+        renderVocabQuestion();
+      }
+    }, 750);
   }
 };
 
@@ -3868,21 +4036,21 @@ document.getElementById('btn-creator-jump').addEventListener('click', () => {
   const lab = Math.ceil(targetCh / 9);
   const localCh = ((targetCh - 1) % 9) + 1;
 
-  // Beräkna startposition i vald lokal kammare
+  // Beräkna startposition i vald lokal 5x5-kammare
   const coordsByLocal = {
-    1: { x: 2, y: 4 },
-    2: { x: 10, y: 4 },
-    3: { x: 18, y: 4 },
-    4: { x: 20, y: 12 },
-    5: { x: 12, y: 12 },
-    6: { x: 4, y: 12 },
-    7: { x: 4, y: 20 },
-    8: { x: 12, y: 20 },
-    9: { x: 18, y: 20 }
+    1: { x: 2, y: 3 },
+    2: { x: 8, y: 3 },
+    3: { x: 14, y: 3 },
+    4: { x: 15, y: 9 },
+    5: { x: 9, y: 9 },
+    6: { x: 3, y: 9 },
+    7: { x: 3, y: 15 },
+    8: { x: 9, y: 15 },
+    9: { x: 14, y: 15 }
   };
 
   state.currentLab = lab;
-  const pos = coordsByLocal[localCh] || { x: 2, y: 4 };
+  const pos = coordsByLocal[localCh] || { x: 2, y: 3 };
   state.player = { x: pos.x, y: pos.y, dir: 'right' };
   playerVisual = { x: pos.x, y: pos.y };
   movePath = [];
@@ -3971,42 +4139,42 @@ document.getElementById('btn-creator-mode').addEventListener('click', () => {
     : 'Testläge avstängt.');
 });
 
-document.getElementById('btn-toggle-sound').addEventListener('click', (e) => {
-  const m = SoundFX.toggleMute();
-  e.target.textContent = m ? '🔇' : '🔊';
-});
+/* Helskärmsläge med Fullscreen API + CSS viewport-fallback för iPhone Safari */
+function updateFullscreenButton() {
+  const btn = document.getElementById('btn-fullscreen');
+  const isNativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  const isPseudoFs = document.body.classList.contains('pseudo-fullscreen');
+  const active = isNativeFs || isPseudoFs;
+  btn.innerHTML = active ? '<span>⛶ AVSLUTA HELSKÄRM</span>' : '<span>⛶ HELSKÄRM</span>';
+  btn.className = active ? 'neo-btn btn-vermilion' : 'neo-btn btn-dark';
+  setTimeout(resizeCanvas, 60);
+}
 
-document.getElementById('btn-reset-game').addEventListener('click', () => {
-  showCenterModal({
-    tag: 'SYSTEMÅTERSTÄLLNING',
-    tagBg: 'var(--vermilion)',
-    tagColor: 'var(--white)',
-    title: 'STARTA OM FRÅN BÖRJAN?',
-    html: `<p style="margin:0;">Vill du nollställa alla tre labyrinter, portar, loggar, glosor och hjärtan?</p>`,
-    btnText: 'JA, STARTA OM',
-    btnClass: 'btn-vermilion',
-    onClose: () => {
-      safeStorage.removeItem(STORAGE_KEY);
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      playerVisual = { x: state.player.x, y: state.player.y };
-      movePath = [];
-      pendingAutoTarget = null;
-      introIdx = 0;
-      saveState();
-      renderIntro();
-      updateActionPrompt();
+document.getElementById('btn-fullscreen').addEventListener('click', () => {
+  SoundFX.unlock();
+  const isNativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  const isPseudoFs = document.body.classList.contains('pseudo-fullscreen');
+
+  if (isNativeFs || isPseudoFs) {
+    document.body.classList.remove('pseudo-fullscreen');
+    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    updateFullscreenButton();
+  } else {
+    document.body.classList.add('pseudo-fullscreen');
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
     }
-  });
+    updateFullscreenButton();
+  }
 });
 
-document.querySelectorAll('.dpad-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const dir = btn.getAttribute('data-dir');
-    movePath = [];
-    pendingAutoTarget = null;
-    if (dir === 'up') tryMove(0, -1);
-    if (dir === 'down') tryMove(0, 1);
-    if (dir === 'left') tryMove(-1, 0);
+document.addEventListener('fullscreenchange', updateFullscreenButton);
+document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+window.addEventListener('pointerdown', () => SoundFX.unlock(), { once: true });
     if (dir === 'right') tryMove(1, 0);
     if (dir === 'act') interactWithTarget();
   });
